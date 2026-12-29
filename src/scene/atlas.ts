@@ -5,6 +5,22 @@ export const atlas = {
   humanRun: { x: 176, y: 357, width: 92, height: 90, anchorX: 50, anchorY: 72 },
   log: { x: 729, y: 357, width: 92, height: 90, anchorX: 50, anchorY: 72 },
   human: { x: 822, y: 357, width: 92, height: 90, anchorX: 50, anchorY: 72 },
+  cabinDoor: {
+    x: 2440,
+    y: 357,
+    width: 28,
+    height: 54,
+    anchorX: 12,
+    anchorY: 56
+  },
+  cabinDoorLights: {
+    x: 2581,
+    y: 357,
+    width: 28,
+    height: 54,
+    anchorX: 12,
+    anchorY: 56
+  },
   cabin: { x: 920, y: 0, width: 210, height: 186, anchorX: 106, anchorY: 170 },
   cabinLights: {
     x: 1131,
@@ -14,12 +30,12 @@ export const atlas = {
     anchorX: 106,
     anchorY: 170
   },
-  pit: { x: 3189, y: 357, width: 52, height: 30, anchorX: 26, anchorY: 18 },
+  pit: { x: 3471, y: 357, width: 52, height: 30, anchorX: 26, anchorY: 18 },
   lamp: { x: 2387, y: 357, width: 52, height: 72, anchorX: 26, anchorY: 66 },
-  tail: { x: 2635, y: 357, width: 34, height: 46, anchorX: 52, anchorY: 52 },
-  lantern: { x: 3242, y: 357, width: 30, height: 30, anchorX: 15, anchorY: 4 },
+  tail: { x: 2917, y: 357, width: 34, height: 46, anchorX: 52, anchorY: 52 },
+  lantern: { x: 0, y: 459, width: 30, height: 30, anchorX: 15, anchorY: 4 },
   lanternLight: {
-    x: 0,
+    x: 271,
     y: 459,
     width: 30,
     height: 30,
@@ -31,18 +47,18 @@ export const atlas = {
   pine3: { x: 1342, y: 0, width: 95, height: 175, anchorX: 47, anchorY: 172 },
   pine4: { x: 822, y: 0, width: 97, height: 202, anchorX: 48, anchorY: 199 },
   pine5: { x: 0, y: 0, width: 129, height: 247, anchorX: 64, anchorY: 244 },
-  stump: { x: 271, y: 459, width: 42, height: 29, anchorX: 22, anchorY: 24 },
-  birdIdle: { x: 314, y: 459, width: 32, height: 21, anchorX: 16, anchorY: 20 },
-  birdPeck: { x: 603, y: 459, width: 32, height: 21, anchorX: 16, anchorY: 20 },
-  birdFly: { x: 860, y: 459, width: 32, height: 21, anchorX: 16, anchorY: 20 },
+  stump: { x: 542, y: 459, width: 42, height: 29, anchorX: 22, anchorY: 24 },
+  birdIdle: { x: 585, y: 459, width: 32, height: 21, anchorX: 16, anchorY: 20 },
+  birdPeck: { x: 874, y: 459, width: 32, height: 21, anchorX: 16, anchorY: 20 },
+  birdFly: { x: 1131, y: 459, width: 32, height: 21, anchorX: 16, anchorY: 20 },
   cloud1: { x: 1592, y: 0, width: 222, height: 123, anchorX: 0, anchorY: 0 },
   cloud2: { x: 1438, y: 0, width: 153, height: 142, anchorX: 0, anchorY: 0 },
-  cloud3: { x: 2440, y: 357, width: 74, height: 50, anchorX: 0, anchorY: 0 },
+  cloud3: { x: 2722, y: 357, width: 74, height: 50, anchorX: 0, anchorY: 0 },
   cloud4: { x: 318, y: 0, width: 503, height: 203, anchorX: 0, anchorY: 0 },
   cloud5: { x: 0, y: 357, width: 175, height: 101, anchorX: 0, anchorY: 0 },
-  cloud6: { x: 3126, y: 357, width: 62, height: 41, anchorX: 0, anchorY: 0 },
-  wordCozy: { x: 2515, y: 357, width: 119, height: 50, anchorX: 0, anchorY: 0 },
-  wordRhino: { x: 2976, y: 357, width: 149, height: 44, anchorX: 0, anchorY: 0 }
+  cloud6: { x: 3408, y: 357, width: 62, height: 41, anchorX: 0, anchorY: 0 },
+  wordCozy: { x: 2797, y: 357, width: 119, height: 50, anchorX: 0, anchorY: 0 },
+  wordRhino: { x: 3258, y: 357, width: 149, height: 44, anchorX: 0, anchorY: 0 }
 };
 
 export type SpriteName = keyof typeof atlas;

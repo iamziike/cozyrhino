@@ -161,28 +161,44 @@ type HumanPose = Spot & {
   scale: number;
   isFlipped: boolean;
   isHome: boolean;
+  isInDoorway: boolean;
   isInside: boolean;
 };
 
+export function getDoorOpenness(age: number) {
+  const goingIn = getProgress(age, 1.95, 2.25) - getProgress(age, 2.75, 3.05);
+  const comingOut = getProgress(age, 7.8, 8.1) - getProgress(age, 8.8, 9.1);
+  return goingIn + comingOut;
+}
+
 function getFleeingHumanPose(layout: SceneLayout, age: number): HumanPose {
   const { human, cabin } = layout;
-  const doorway = { x: cabin.x + 3, y: cabin.y - 4 };
+  const doorstep = { x: cabin.x + 2, y: cabin.y - 4 };
+  // Out of sight behind the wall, to the right of the door.
+  const room = { x: cabin.x + 21, y: cabin.y - 9 };
   const isReturning = age > 5;
-  const progress = isReturning
-    ? 1 - getProgress(age, 8.2, 10.8)
-    : getProgress(age, 0.6, 2.5);
+  const walked = isReturning
+    ? 1 - getProgress(age, 8.5, 10.8)
+    : getProgress(age, 0.6, 2.3);
+  const entered = isReturning
+    ? 1 - getProgress(age, 8.1, 8.5)
+    : getProgress(age, 2.3, 2.7);
+  const isInDoorway = entered > 0;
+  const path = isInDoorway
+    ? { from: doorstep, to: room, progress: entered }
+    : { from: human, to: doorstep, progress: walked };
   const speed = isReturning ? 10 : 16;
-  const isHeadingRight = doorway.x > human.x !== isReturning;
 
   return {
-    ...walkBetween(human, doorway, progress),
+    ...walkBetween(path.from, path.to, path.progress),
     sprite: "humanRun",
     frame: Math.floor(age * speed) % 6,
     // The cabin is further away, so the camper gets smaller on the way there.
-    scale: 1 - progress * 0.45,
-    isFlipped: isHeadingRight,
+    scale: 1 - walked * 0.45,
+    isFlipped: path.to.x > path.from.x !== isReturning,
     isHome: false,
-    isInside: progress >= 1
+    isInDoorway,
+    isInside: entered >= 1
   };
 }
 
@@ -207,6 +223,7 @@ export function getHumanPose(
     scale: 1,
     isFlipped: false,
     isHome: true,
+    isInDoorway: false,
     isInside: false
   };
 }

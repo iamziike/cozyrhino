@@ -66,12 +66,21 @@ export function drawCabinShadow(
   context.globalAlpha = 1;
 }
 
+export function getDoorFrame(openness: number) {
+  return Math.round(openness * 4);
+}
+
 export function drawCabin(
   context: CanvasRenderingContext2D,
   sheet: CanvasImageSource,
   windows: CanvasImageSource,
-  { cabin }: SceneLayout
+  { cabin }: SceneLayout,
+  doorOpenness: number
 ) {
+  const door = { frame: getDoorFrame(doorOpenness) };
+
   drawSprite(context, sheet, "cabin", cabin.x, cabin.y);
+  drawSprite(context, sheet, "cabinDoor", cabin.x, cabin.y, door);
   drawSprite(context, windows, "cabinLights", cabin.x, cabin.y);
+  drawSprite(context, windows, "cabinDoorLights", cabin.x, cabin.y, door);
 }

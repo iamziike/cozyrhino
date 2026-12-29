@@ -2,6 +2,7 @@ import { atlasSize, type SpriteName } from "@/scene/atlas";
 import {
   blazeSeconds,
   getBlazeSize,
+  getDoorOpenness,
   getHumanPose,
   getRhinoPose
 } from "@/scene/actors";
@@ -12,7 +13,12 @@ import {
   moveBird,
   sendBird
 } from "@/scene/bird";
-import { createCabinBlades, drawCabin, drawCabinShadow } from "@/scene/cabin";
+import {
+  createCabinBlades,
+  drawCabin,
+  drawCabinShadow,
+  getDoorFrame
+} from "@/scene/cabin";
 import {
   drawContactShadow,
   drawFlames,
@@ -56,6 +62,7 @@ import {
 } from "@/scene/meadow";
 import { periodSettings } from "@/scene/periods";
 import { drawPuddle } from "@/scene/puddle";
+import { clamp } from "@/scene/random";
 import { createClouds, createSky, drawSky, getOrbSpot } from "@/scene/sky";
 
 const framesPerSecond = 30;
@@ -142,7 +149,8 @@ function getPoses(layout: SceneLayout, moment: Moment) {
   return {
     rhino: getRhinoPose(layout, time, pettedAt, blazedAt),
     human: getHumanPose(layout, time, wavedAt, blazedAt),
-    bird: getBirdPose(layout, bird, time)
+    bird: getBirdPose(layout, bird, time),
+    doorOpenness: getDoorOpenness(time - blazedAt)
   };
 }
 
@@ -263,6 +271,23 @@ function drawRhino(
   drawLandingDust(world, layout.rhino, time - pettedAt);
 }
 
+function drawCamper(
+  { world, layout }: World,
+  sheet: HTMLImageElement,
+  human: Poses["human"]
+) {
+  const { cabin } = layout;
+
+  world.save();
+  if (human.isInDoorway) {
+    world.beginPath();
+    world.rect(cabin.x - 7, cabin.y - 48, 14, 48);
+    world.clip();
+  }
+  drawSprite(world, sheet, human.sprite, human.x, human.y, human);
+  world.restore();
+}
+
 function drawForeground(
   scene: World,
   images: PeriodImages,
@@ -282,7 +307,13 @@ function drawForeground(
 
   world.clearRect(0, 0, layout.width, layout.height);
   if (isRhinoBehindCabin) drawRhino(scene, sheet, poses, moment);
-  drawCabin(world, sheet, settings.lamps > 0 ? sheet : glass, layout);
+  drawCabin(
+    world,
+    sheet,
+    settings.lamps > 0 ? sheet : glass,
+    layout,
+    poses.doorOpenness
+  );
   drawBlades(world, scene.cabinBlades, time);
   forest.near.forEach((tree) => {
     if (!isBesideCabin(layout, tree)) return;
@@ -298,7 +329,7 @@ function drawForeground(
     drawSprite(world, sheet, "log", layout.human.x, layout.human.y);
   }
   if (!human.isInside) {
-    drawSprite(world, sheet, human.sprite, human.x, human.y, human);
+    drawCamper(scene, sheet, human);
   }
   if (settings.life === "day") drawButterflies(world, layout, seed, time);
   drawLeaves(world, layout, seed, time);
@@ -309,6 +340,7 @@ function prepareLight(
   settings: PeriodImages["settings"],
   lights: Lights,
   seed: number,
+  doorOpenness: number,
   { time, pointer }: Moment
 ) {
   const { layout, lightMap } = scene;
@@ -316,6 +348,18 @@ function prepareLight(
   const fireflies = isDark ? getFireflies(layout, seed, time) : [];
 
   drawLightMap(lightMap, layout, lights, settings, time);
+  [
+    { x: 0, y: -26, strength: 1 },
+    { x: 14, y: 4, strength: 0.6 }
+  ].forEach(({ x, y, strength }) =>
+    drawLight(
+      lightMap,
+      lights.window,
+      layout.cabin.x + x,
+      layout.cabin.y + y,
+      settings.lamps * doorOpenness * strength
+    )
+  );
   fireflies.forEach(({ x, y, glow }) =>
     drawLight(lightMap, lights.firefly, x, y, glow)
   );
@@ -346,10 +390,16 @@ function drawCabinLights(
   context: CanvasRenderingContext2D,
   { layout }: World,
   sheet: HTMLImageElement,
-  settings: PeriodImages["settings"]
+  settings: PeriodImages["settings"],
+  doorOpenness: number
 ) {
+  const { cabin } = layout;
+
   context.globalAlpha = settings.lamps;
-  drawSprite(context, sheet, "cabinLights", layout.cabin.x, layout.cabin.y);
+  drawSprite(context, sheet, "cabinLights", cabin.x, cabin.y);
+  drawSprite(context, sheet, "cabinDoorLights", cabin.x, cabin.y, {
+    frame: getDoorFrame(doorOpenness)
+  });
   context.globalAlpha = 1;
 }
 
@@ -397,7 +447,7 @@ function drawPeekingCamper(
   blazeAge: number
 ) {
   const { cabin } = layout;
-  const rise = Math.min(1, Math.max(0, (blazeAge - 3.2) * 2));
+  const rise = clamp(Math.min(blazeAge - 3.2, 7.6 - blazeAge) * 2, 0, 1);
   const duck = Math.sin(blazeAge * 1.9) > 0.8 ? 12 : 0;
 
   lit.clearRect(0, 0, layout.width, layout.height);
@@ -466,7 +516,14 @@ function drawFrame(
   if (settings.life === "day") drawFarBirds(context, layout, seed, time);
   if (settings.life === "evening") drawBats(context, layout, seed, time);
 
-  const fireflies = prepareLight(scene, settings, lights, seed, moment);
+  const fireflies = prepareLight(
+    scene,
+    settings,
+    lights,
+    seed,
+    poses.doorOpenness,
+    moment
+  );
   drawBackground(scene, images, sheet, time);
   drawGroundShadows(scene, settings, tinted.shadow, poses, time);
   context.drawImage(applyLight(scene), 0, 0);
@@ -475,7 +532,7 @@ function drawFrame(
   drawForeground(scene, images, sheet, tinted.glass, seed, poses, moment);
   context.drawImage(applyLight(scene), 0, 0);
   if (settings.life === "night") drawOwlEyes(context, scene, time);
-  drawCabinLights(context, scene, sheet, settings);
+  drawCabinLights(context, scene, sheet, settings, poses.doorOpenness);
   if (poses.human.isInside) {
     drawPeekingCamper(context, scene, sheet, time - blazedAt);
   }
