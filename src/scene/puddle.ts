@@ -117,7 +117,7 @@ export function drawPuddle(
     ? [0, 0.5].map((delay) => ({
         x: puddle.x - 14,
         y: puddle.y - 1,
-        progress: (time * 0.8 + delay) % 1
+        progress: (time * 0.6 + delay) % 1
       }))
     : [0, 1].map((index) => {
         const life = time * 0.23 + index * 0.5;

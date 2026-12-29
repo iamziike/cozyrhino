@@ -66,7 +66,7 @@ import { clamp } from "@/scene/random";
 import { createClouds, createSky, drawSky, getOrbSpot } from "@/scene/sky";
 
 const framesPerSecond = 30;
-const fadeSeconds = 1.4;
+const fadeSeconds = 2.5;
 
 function createMist(layout: SceneLayout) {
   const context = createContext(layout.width, 40);
@@ -447,8 +447,8 @@ function drawPeekingCamper(
   blazeAge: number
 ) {
   const { cabin } = layout;
-  const rise = clamp(Math.min(blazeAge - 3.2, 7.6 - blazeAge) * 2, 0, 1);
-  const duck = Math.sin(blazeAge * 1.9) > 0.8 ? 12 : 0;
+  const rise = clamp(Math.min(blazeAge - 4.6, 11.8 - blazeAge) * 1.6, 0, 1);
+  const duck = Math.sin(blazeAge * 1.5) > 0.9 ? 12 : 0;
 
   lit.clearRect(0, 0, layout.width, layout.height);
   drawSprite(lit, sheet, "cabinLights", cabin.x, cabin.y);
@@ -492,6 +492,14 @@ function drawOwlEyes(
   );
 }
 
+function drawWords(
+  context: CanvasRenderingContext2D,
+  sheet: HTMLImageElement,
+  words: Word[]
+) {
+  words.forEach(({ name, x, y }) => drawSprite(context, sheet, name, x, y));
+}
+
 function drawFrame(
   context: CanvasRenderingContext2D,
   scene: World,
@@ -527,10 +535,12 @@ function drawFrame(
   drawBackground(scene, images, sheet, time);
   drawGroundShadows(scene, settings, tinted.shadow, poses, time);
   context.drawImage(applyLight(scene), 0, 0);
-  words.forEach(({ name, x, y }) => drawSprite(context, sheet, name, x, y));
+  if (!layout.isNarrow) drawWords(context, sheet, words);
 
   drawForeground(scene, images, sheet, tinted.glass, seed, poses, moment);
   context.drawImage(applyLight(scene), 0, 0);
+  // The house can reach the name on a small phone, and would hide its letters.
+  if (layout.isNarrow) drawWords(context, sheet, words);
   if (settings.life === "night") drawOwlEyes(context, scene, time);
   drawCabinLights(context, scene, sheet, settings, poses.doorOpenness);
   if (poses.human.isInside) {
@@ -681,7 +691,8 @@ export function startScene({
 
   function changePeriod(period: string) {
     if (state.period) {
-      state.scene.lastPeriodFrame.drawImage(canvas, 0, 0);
+      const { width, height } = state.scene.layout;
+      state.scene.lastPeriodFrame.drawImage(canvas, 0, 0, width, height);
       state.periodChangedAt = getTime();
     }
     state.period = period;
@@ -717,12 +728,13 @@ export function startScene({
     const pixel = readPixelSize(canvas);
     const width = Math.ceil(frame.clientWidth / pixel);
     const height = Math.ceil(frame.clientHeight / pixel);
-    if (canvas.width === width && canvas.height === height && state.scene) {
-      return;
-    }
+    const isSameWidth = canvas.width === width * pixel;
+    const isSameHeight = canvas.height === height * pixel;
+    if (isSameWidth && isSameHeight && state.scene) return;
 
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = width * pixel;
+    canvas.height = height * pixel;
+    context.scale(pixel, pixel);
     canvas.style.width = `calc(${width} * var(--pixel))`;
     state.scene = createWorld(width, height, seed);
     state.words = readWords();
@@ -772,12 +784,12 @@ export function startScene({
     petRhino() {
       if (isEveryoneHiding()) return;
       state.pettedAt = getTime();
-      if (state.bird.perch === "rhino") sendBirdToRoof(6);
+      if (state.bird.perch === "rhino") sendBirdToRoof(10);
     },
     greetHuman() {
       if (isEveryoneHiding()) return;
       state.wavedAt = getTime();
-      if (state.bird.perch === "hat") sendBirdToRoof(6);
+      if (state.bird.perch === "hat") sendBirdToRoof(10);
     },
     feedFire() {
       if (isEveryoneHiding()) return;

@@ -13,18 +13,14 @@ import { randomAt, randomBetween } from "@/scene/random";
 
 const colorSteps = 26;
 
-const cloudLayers: {
-  name: SpriteName;
-  speed: number;
-  height: number;
-  strength: number;
-}[] = [
-  { name: "cloud4", speed: 1.1, height: 0.3, strength: 0.45 },
-  { name: "cloud5", speed: 1.8, height: 0.14, strength: 0.7 },
-  { name: "cloud2", speed: 2.4, height: 0.42, strength: 0.8 },
-  { name: "cloud1", speed: 3.1, height: 0.04, strength: 0.9 },
-  { name: "cloud3", speed: 4.2, height: 0.5, strength: 0.95 },
-  { name: "cloud6", speed: 5, height: 0.26, strength: 0.95 }
+// Clouds near the horizon are further away, so they are drawn first and seem slower.
+const cloudLayers: { name: SpriteName; height: number; strength: number }[] = [
+  { name: "cloud3", height: 0.5, strength: 0.85 },
+  { name: "cloud2", height: 0.42, strength: 0.85 },
+  { name: "cloud4", height: 0.3, strength: 0.7 },
+  { name: "cloud6", height: 0.26, strength: 0.95 },
+  { name: "cloud5", height: 0.14, strength: 0.85 },
+  { name: "cloud1", height: 0.04, strength: 0.95 }
 ];
 
 export function createSky(layout: SceneLayout, settings: PeriodSettings) {
@@ -100,8 +96,10 @@ function drawShootingStar(
   seed: number,
   time: number
 ) {
-  const turn = Math.floor(time / 9);
-  const progress = (time % 9) / 0.8;
+  const turn = Math.floor(time / 40);
+  const startsAt = randomBetween(seed + turn, 3, 4, 36);
+  const progress = ((time % 40) - startsAt) / 0.7;
+  if (progress < 0) return;
   if (progress > 1) return;
 
   const startX = randomBetween(seed + turn, 1, 0.1, 0.7) * layout.width;
@@ -214,15 +212,20 @@ function drawClouds(
   seed: number,
   time: number
 ) {
-  cloudLayers.forEach(({ speed, height, strength }, index) => {
+  // Moving by screen pixels instead of the bigger art pixels keeps the slow drift smooth.
+  const pixel = context.getTransform().a;
+
+  cloudLayers.forEach(({ height, strength }, index) => {
     const cloud = clouds[index];
     const distance = layout.width + cloud.width;
-    const start = randomAt(seed, index + 40) * distance;
+    const speed = 2.8 - height * 3;
+    const place = (index * 0.382 + randomAt(seed, index + 40) * 0.15) % 1;
+    const x = ((place * distance + time * speed) % distance) - cloud.width;
 
     context.globalAlpha = strength;
     context.drawImage(
       cloud,
-      Math.round(((start + time * speed) % distance) - cloud.width),
+      Math.round(x * pixel) / pixel,
       Math.round(height * layout.horizon)
     );
   });

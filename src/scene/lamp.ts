@@ -7,10 +7,10 @@ const radiansPerFrame = 0.13;
 
 // The two lanterns swing in opposite directions, so they meet and part.
 export function getLanterns({ lamp }: SceneLayout, time: number) {
-  const reach = 0.34 + getWind(lamp.x, time) * 0.16;
+  const reach = 0.2 + getWind(lamp.x, time) * 0.24;
 
   return [-1, 1].map((side) => {
-    const angle = Math.sin(time * 2.1) * reach * side;
+    const angle = Math.sin(time * 3.4) * reach * side;
     const hook = { x: lamp.x + side * 14, y: lamp.y - 50 };
     return {
       hook,

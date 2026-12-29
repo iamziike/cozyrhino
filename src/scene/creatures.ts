@@ -29,7 +29,7 @@ export function drawFarBirds(
 ) {
   Array.from({ length: 7 }, (_, index) => index).forEach((index) => {
     const distance = layout.width + 160;
-    const lead = (time * 11 + randomAt(seed, 60) * distance) % distance;
+    const lead = (time * 16 + randomAt(seed, 60) * distance) % distance;
     const row = Math.ceil(index / 2);
     const side = index % 2 === 0 ? 1 : -1;
     const x = lead - 60 - row * 11 - Math.sin(time * 0.5 + index) * 4;
@@ -109,7 +109,7 @@ export function getFireflies(layout: SceneLayout, seed: number, time: number) {
         12 +
         randomAt(seed, index + 160) * layout.ground +
         Math.sin(moment * 2.3) * 9,
-      glow: Math.max(0, glow)
+      glow: Math.max(0, glow) ** 3
     };
   });
 }

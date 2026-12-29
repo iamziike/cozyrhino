@@ -14,8 +14,10 @@ const flameColors = [
 ];
 
 export function getTailFrame(time: number, isExcited: boolean) {
-  const speed = isExcited ? 17 : 5;
-  return Math.floor(time * speed) % 10;
+  if (isExcited) return Math.floor(time * 14) % 10;
+
+  // One lazy swish, then the tail hangs still for a while.
+  return Math.min(9, Math.floor((time % 5) * 6)) % 10;
 }
 
 export function drawLandingDust(
@@ -23,7 +25,7 @@ export function drawLandingDust(
   rhino: SceneLayout["rhino"],
   age: number
 ) {
-  const progress = (age - jumpLanding) / 0.55;
+  const progress = (age - jumpLanding) / 1.1;
   if (progress < 0) return;
   if (progress > 1) return;
 

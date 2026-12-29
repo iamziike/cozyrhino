@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AtlasSprite } from "@/components/atlas-sprite";
 import { site } from "@/constants/site";
-import { getNextPeriod } from "@/lib/day-period";
+import { getNextPeriod, getPeriod } from "@/lib/day-period";
 import type { Spot } from "@/scene/layout";
 import { type SceneSpots, startScene } from "@/scene/start-scene";
 
@@ -65,6 +65,18 @@ export function Campsite() {
       sheet.onload = null;
       sceneRef.current?.stop();
     };
+  }, []);
+
+  useEffect(() => {
+    const clock = { period: getPeriod(new Date().getHours()) };
+    const timer = setInterval(() => {
+      const period = getPeriod(new Date().getHours());
+      if (period === clock.period) return;
+      clock.period = period;
+      document.documentElement.dataset.period = period;
+    }, 60_000);
+
+    return () => clearInterval(timer);
   }, []);
 
   return (
