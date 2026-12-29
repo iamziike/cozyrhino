@@ -1,6 +1,7 @@
 {
   "name": "cozy-rhino",
   "version": "0.1.0",
+  "description": "The website of Cozy Rhino, a small company that makes apps and games.",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.23.0",
