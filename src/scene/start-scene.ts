@@ -26,6 +26,7 @@ import {
   drawHearts,
   drawLandingDust,
   drawShadow,
+  drawSnores,
   getTailFrame
 } from "@/scene/camp";
 import {
@@ -141,16 +142,17 @@ type Moment = {
   pettedAt: number;
   wavedAt: number;
   blazedAt: number;
+  darkAt: number;
   bird: Bird;
   pointer: { x: number; y: number } | null;
 };
 
 function getPoses(layout: SceneLayout, moment: Moment) {
-  const { time, pettedAt, wavedAt, blazedAt, bird } = moment;
+  const { time, pettedAt, wavedAt, blazedAt, darkAt, bird } = moment;
   return {
-    rhino: getRhinoPose(layout, time, pettedAt, blazedAt),
+    rhino: getRhinoPose(layout, time, pettedAt, blazedAt, darkAt),
     human: getHumanPose(layout, time, wavedAt, blazedAt),
-    bird: getBirdPose(layout, bird, time),
+    bird: getBirdPose(layout, bird, time, time >= darkAt),
     doorOpenness: getDoorOpenness(layout, time - blazedAt)
   };
 }
@@ -218,7 +220,7 @@ function drawGroundShadows(
     drawShadow(
       world,
       shadowSheet,
-      "rhino",
+      rhino.sprite,
       rhino,
       rhino.frame,
       rhino.isFlipped,
@@ -277,12 +279,15 @@ function drawRhino(
   const wasJustPetted = time - pettedAt < 3;
   const isExcited = rhino.isHome ? wasJustPetted : true;
 
-  drawSprite(world, sheet, "tail", x, y, {
-    frame: getTailFrame(time, isExcited),
+  // The tail sinks to the grass together with the rest of the rhino.
+  const sink = rhino.sprite === "rhinoSleep" ? Math.min(13, frame * 4 + 3) : 0;
+
+  drawSprite(world, sheet, "tail", x, y + sink, {
+    frame: getTailFrame(rhino.isAsleep ? time / 4 : time, isExcited),
     isFlipped,
     scale
   });
-  drawSprite(world, sheet, "rhino", x, y, { frame, isFlipped, scale });
+  drawSprite(world, sheet, rhino.sprite, x, y, { frame, isFlipped, scale });
   drawLandingDust(world, layout.rhino, time - pettedAt);
 }
 
@@ -579,7 +584,7 @@ function drawFrame(
   drawSprite(
     puddle,
     sheet,
-    "rhino",
+    poses.rhino.sprite,
     poses.rhino.x,
     poses.rhino.y - poses.rhino.height,
     poses.rhino
@@ -598,6 +603,11 @@ function drawFrame(
     poses.bird.y,
     poses.bird
   );
+  if (moment.bird.perch === "nest") {
+    drawSprite(scene.world, sheet, "nest", layout.cabin.x, layout.cabin.y, {
+      frame: 1
+    });
+  }
   context.drawImage(applyLight(scene), 0, 0);
 
   context.fillStyle = "#eaff9a";
@@ -612,6 +622,9 @@ function drawFrame(
     layout.rhino.y - 58,
     time - pettedAt
   );
+  if (poses.rhino.isAsleep) {
+    drawSnores(context, layout.rhino.x + 62, layout.rhino.y - 36, time);
+  }
 }
 
 type Word = { name: SpriteName; x: number; y: number };
@@ -659,6 +672,7 @@ export function startScene({
     pettedAt: -10,
     wavedAt: -10,
     blazedAt: -100,
+    darkAt: Infinity,
     bird: createBird(),
     pointer: null as Moment["pointer"],
     isVisible: true,
@@ -687,12 +701,12 @@ export function startScene({
   const isEveryoneHiding = () =>
     getTime() - state.blazedAt < getBlazeSeconds(state.scene.layout);
 
-  function sendBirdToRoof(restSeconds: number) {
+  function sendBirdHome(restSeconds: number) {
     state.bird = sendBird(
       state.scene.layout,
       state.bird,
       getTime(),
-      "roof",
+      "nest",
       restSeconds
     );
   }
@@ -708,14 +722,22 @@ export function startScene({
     });
   }
 
+  // Someone who arrives after dark finds everybody already asleep.
+  function getDarkAt() {
+    if (state.images.settings.life === "day") return Infinity;
+    if (state.darkAt < Infinity) return state.darkAt;
+    return state.period && !isStill ? getTime() : -100;
+  }
+
   function changePeriod(period: string) {
     if (state.period) {
       const { width, height } = state.scene.layout;
       state.scene.lastPeriodFrame.drawImage(canvas, 0, 0, width, height);
       state.periodChangedAt = getTime();
     }
-    state.period = period;
     state.images = createPeriodImages(sheet, state.scene.layout, period);
+    state.darkAt = getDarkAt();
+    state.period = period;
     reportSpots();
   }
 
@@ -724,7 +746,8 @@ export function startScene({
     const { period } = document.documentElement.dataset;
     if (period !== state.period) changePeriod(period);
 
-    state.bird = moveBird(state.scene.layout, state.bird, time);
+    const isDark = time >= state.darkAt;
+    state.bird = moveBird(state.scene.layout, state.bird, time, isDark);
     const { scene, images, words, pointer } = state;
     context.imageSmoothingEnabled = false;
     drawFrame(context, scene, images, sheet, tinted, lights, words, seed, {
@@ -732,6 +755,7 @@ export function startScene({
       pettedAt: state.pettedAt,
       wavedAt: state.wavedAt,
       blazedAt: state.blazedAt,
+      darkAt: state.darkAt,
       bird: state.bird,
       pointer
     });
@@ -803,17 +827,17 @@ export function startScene({
     petRhino() {
       if (isEveryoneHiding()) return;
       state.pettedAt = getTime();
-      if (state.bird.perch === "rhino") sendBirdToRoof(40);
+      if (state.bird.perch === "rhino") sendBirdHome(40);
     },
     greetHuman() {
       if (isEveryoneHiding()) return;
       state.wavedAt = getTime();
-      if (state.bird.perch === "hat") sendBirdToRoof(40);
+      if (state.bird.perch === "hat") sendBirdHome(40);
     },
     feedFire() {
       if (isEveryoneHiding()) return false;
       state.blazedAt = getTime();
-      sendBirdToRoof(getBlazeSeconds(state.scene.layout));
+      sendBirdHome(getBlazeSeconds(state.scene.layout));
       return true;
     },
     stop() {

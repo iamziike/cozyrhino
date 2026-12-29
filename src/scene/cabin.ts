@@ -81,6 +81,7 @@ export function drawCabin(
 
   drawSprite(context, sheet, "cabin", cabin.x, cabin.y);
   drawSprite(context, sheet, "cabinDoor", cabin.x, cabin.y, door);
+  drawSprite(context, sheet, "nest", cabin.x, cabin.y);
   drawSprite(context, windows, "cabinLights", cabin.x, cabin.y);
   drawSprite(context, windows, "cabinDoorLights", cabin.x, cabin.y, door);
 }

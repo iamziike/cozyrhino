@@ -1,4 +1,4 @@
-import { drawSprite } from "@/scene/draw-sprite";
+import { drawRows, drawSprite } from "@/scene/draw-sprite";
 import { jumpLanding } from "@/scene/actors";
 import type { SceneLayout } from "@/scene/layout";
 import { randomAt, randomBetween } from "@/scene/random";
@@ -98,6 +98,28 @@ export function drawHearts(
     context.fillRect(left + 3, top + 5, 1, 1);
     context.fillStyle = "#ffd9cf";
     context.fillRect(left + 1, top + 1, 1, 1);
+  });
+  context.globalAlpha = 1;
+}
+
+const snoreRows = ["zzzz", "..z.", ".z..", "zzzz"];
+
+export function drawSnores(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  time: number
+) {
+  [0, 0.5].forEach((delay) => {
+    const progress = (time / 6 + delay) % 1;
+    context.globalAlpha = Math.sin(progress * Math.PI) * 0.8;
+    drawRows(
+      context,
+      snoreRows,
+      { z: "#fff1dc" },
+      x + progress * 9 + Math.sin(progress * 9) * 2,
+      y - progress * 24
+    );
   });
   context.globalAlpha = 1;
 }

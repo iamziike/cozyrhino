@@ -59,7 +59,7 @@ export function drawPuddle(
   time: number
 ) {
   const { puddle, horizon } = layout;
-  const sprite = atlas.rhino;
+  const sprite = atlas[rhino.sprite];
   const top = puddle.y - puddle.radiusY;
   const rows = Array.from({ length: puddle.radiusY * 2 }, (_, index) => {
     const row = index + 0.5;

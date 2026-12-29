@@ -17,6 +17,9 @@ const rhinoWalkSpeed = 80;
 const rhinoWalkStride = 64;
 const rhinoLeavesAt = 11.8;
 
+const liesDownAfter = 5;
+const fallsAsleepAfter = 6.6;
+
 const jumpStart = 0.2;
 export const jumpLanding = 0.88;
 const jumpSeconds = 1.3;
@@ -47,6 +50,15 @@ function getJumpHeight(age: number) {
   return progress * (1 - progress) * 4 * 19;
 }
 
+function getJumpPose(age: number, isDark: boolean) {
+  const height = getJumpHeight(age);
+  // Scrambles up from its sleep before it can jump.
+  if (isDark && age < 0.12) {
+    return { sprite: "rhinoSleep" as SpriteName, frame: 1, height };
+  }
+  return { sprite: "rhino" as SpriteName, frame: getJumpFrame(age), height };
+}
+
 function getRestingRhinoFrame(clock: number) {
   const breath = Math.floor(clock * 1.4) % 6;
   const moment = clock % 48;
@@ -60,12 +72,14 @@ function getRestingRhinoFrame(clock: number) {
 }
 
 type RhinoPose = Spot & {
+  sprite: SpriteName;
   scale: number;
   height: number;
   frame: number;
   isFlipped: boolean;
   isHome: boolean;
   isDrinking: boolean;
+  isAsleep: boolean;
 };
 
 function getRhinoRoute({ rhino, hideout, cabin }: SceneLayout) {
@@ -83,17 +97,26 @@ function getRhinoBackAt(layout: SceneLayout) {
   return rhinoLeavesAt + getRhinoRoute(layout).length / rhinoWalkSpeed;
 }
 
-function getFleeingRhinoPose(layout: SceneLayout, age: number): RhinoPose {
+function getFleeingRhinoPose(
+  layout: SceneLayout,
+  age: number,
+  isDark: boolean
+): RhinoPose {
   const { rhino, hideout } = layout;
-  const pose = { height: 0, isHome: false, isDrinking: false };
+  const pose = {
+    sprite: "rhino" as SpriteName,
+    height: 0,
+    isHome: false,
+    isDrinking: false,
+    isAsleep: false
+  };
 
   if (age < jumpSeconds) {
     return {
       ...pose,
       ...rhino,
+      ...getJumpPose(age, isDark),
       scale: 1,
-      height: getJumpHeight(age),
-      frame: getJumpFrame(age),
       isFlipped: false,
       isHome: true
     };
@@ -140,34 +163,46 @@ export function getRhinoPose(
   layout: SceneLayout,
   time: number,
   pettedAt: number,
-  blazedAt: number
+  blazedAt: number,
+  darkAt: number
 ): RhinoPose {
   const blazeAge = time - blazedAt;
   const backAt = getRhinoBackAt(layout);
-  if (blazeAge < backAt) return getFleeingRhinoPose(layout, blazeAge);
+  const isDark = time >= darkAt;
+  if (blazeAge < backAt) return getFleeingRhinoPose(layout, blazeAge, isDark);
 
   const petAge = time - pettedAt;
   const clock = Math.min(petAge, blazeAge - backAt);
   const moment = clock % 48;
   const pose = {
     ...layout.rhino,
+    sprite: "rhino" as SpriteName,
     scale: 1,
     height: 0,
     isFlipped: false,
-    isHome: true
+    isHome: true,
+    isDrinking: false,
+    isAsleep: false
   };
   if (petAge < jumpSeconds) {
+    return { ...pose, ...getJumpPose(petAge, isDark) };
+  }
+  const calmSeconds = Math.min(clock, time - darkAt);
+  if (isDark && calmSeconds > liesDownAfter) {
+    const lying = getProgress(calmSeconds, liesDownAfter, fallsAsleepAfter);
+    const isAsleep = lying === 1;
     return {
       ...pose,
-      height: getJumpHeight(petAge),
-      frame: getJumpFrame(petAge),
-      isDrinking: false
+      sprite: "rhinoSleep",
+      frame: isAsleep ? 4 + (Math.floor(time) % 6) : Math.floor(lying * 4),
+      isAsleep
     };
   }
   return {
     ...pose,
-    frame: petAge < 2.8 ? 6 : getRestingRhinoFrame(clock),
-    isDrinking: moment > 16 && moment < 26
+    frame:
+      petAge < 2.8 ? 6 : getRestingRhinoFrame(isDark ? calmSeconds : clock),
+    isDrinking: !isDark && moment > 16 && moment < 26
   };
 }
 
