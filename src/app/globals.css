@@ -80,6 +80,16 @@
   html {
     scroll-behavior: smooth;
     scrollbar-width: none;
+    cursor:
+      url("/scene/cursor-arrow.png") 0 0,
+      auto;
+  }
+
+  a,
+  button {
+    cursor:
+      url("/scene/cursor-hand.png") 6 0,
+      pointer;
   }
 
   :focus-visible {
