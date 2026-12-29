@@ -165,7 +165,7 @@ export function drawShadow(
   context: CanvasRenderingContext2D,
   shadowSheet: CanvasImageSource,
   name: Parameters<typeof drawSprite>[2],
-  spot: { x: number; y: number },
+  spot: { x: number; y: number; scale?: number },
   frame: number,
   isFlipped: boolean,
   shadow: { lean: number; length: number; strength: number }
@@ -176,6 +176,10 @@ export function drawShadow(
   context.globalAlpha = shadow.strength;
   context.translate(Math.round(spot.x), Math.round(spot.y - 2));
   context.transform(1, 0, shadow.lean, -shadow.length, 0, 0);
-  drawSprite(context, shadowSheet, name, 0, 0, { frame, isFlipped });
+  drawSprite(context, shadowSheet, name, 0, 0, {
+    frame,
+    isFlipped,
+    scale: spot.scale
+  });
   context.restore();
 }

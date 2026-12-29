@@ -1,8 +1,21 @@
 import type { SpriteName } from "@/scene/atlas";
 import type { SceneLayout, Spot } from "@/scene/layout";
+import { createRoute, getRouteSpot, getTravelled } from "@/scene/route";
 import { clamp, easeInOut, randomAt } from "@/scene/random";
 
-export const blazeSeconds = 18;
+// How big someone looks at the cabin, compared with beside the fire.
+const cabinScale = 0.5;
+
+const camperRunSpeed = 150;
+const camperRunStride = 56;
+const camperWalkSpeed = 54;
+const camperWalkStride = 40;
+
+const rhinoRunSpeed = 200;
+const rhinoRunStride = 84;
+const rhinoWalkSpeed = 80;
+const rhinoWalkStride = 64;
+const rhinoLeavesAt = 11.8;
 
 const jumpStart = 0.2;
 export const jumpLanding = 0.88;
@@ -46,14 +59,8 @@ function getRestingRhinoFrame(clock: number) {
   return isBlinking(clock, 1) ? 6 : breath;
 }
 
-function walkBetween(from: Spot, to: Spot, progress: number): Spot {
-  return {
-    x: from.x + (to.x - from.x) * progress,
-    y: from.y + (to.y - from.y) * easeInOut(progress)
-  };
-}
-
 type RhinoPose = Spot & {
+  scale: number;
   height: number;
   frame: number;
   isFlipped: boolean;
@@ -61,52 +68,71 @@ type RhinoPose = Spot & {
   isDrinking: boolean;
 };
 
-function getFleeingRhinoPose(
-  { rhino, hideout }: SceneLayout,
-  age: number
-): RhinoPose {
+function getRhinoRoute({ rhino, hideout, cabin }: SceneLayout) {
+  // Gets behind the fire early, so the rhino runs around it.
+  const bend = {
+    x: rhino.x + (hideout.x - rhino.x) * 0.3,
+    y: hideout.y + 6
+  };
+  const cabinDistance = (rhino.y - hideout.y) / (rhino.y - cabin.y);
+  const farScale = 1 - Math.min(1, cabinDistance) * (1 - cabinScale);
+  return createRoute(rhino, bend, hideout, farScale);
+}
+
+function getRhinoBackAt(layout: SceneLayout) {
+  return rhinoLeavesAt + getRhinoRoute(layout).length / rhinoWalkSpeed;
+}
+
+function getFleeingRhinoPose(layout: SceneLayout, age: number): RhinoPose {
+  const { rhino, hideout } = layout;
   const pose = { height: 0, isHome: false, isDrinking: false };
-  const runFrame = 22 + (Math.floor(age * 13) % 6);
 
   if (age < jumpSeconds) {
     return {
       ...pose,
       ...rhino,
+      scale: 1,
       height: getJumpHeight(age),
       frame: getJumpFrame(age),
       isFlipped: false,
       isHome: true
     };
   }
-  if (age < 3.6) {
+
+  const route = getRhinoRoute(layout);
+  const hiddenAt = jumpSeconds + route.length / rhinoRunSpeed;
+  if (age < hiddenAt) {
+    const progress = getProgress(age, jumpSeconds, hiddenAt);
+    const travelled = getTravelled(route, progress);
     return {
       ...pose,
-      // Gets above the fire early, so the rhino runs around it.
-      x: walkBetween(rhino, hideout, getProgress(age, jumpSeconds, 3.6)).x,
-      y: walkBetween(rhino, hideout, getProgress(age, jumpSeconds, 2.5)).y,
-      frame: runFrame,
+      ...getRouteSpot(route, travelled),
+      frame: 22 + (Math.floor((travelled / rhinoRunStride) * 6) % 6),
       isFlipped: hideout.x < rhino.x
     };
   }
 
-  const peek = { x: hideout.x - hideout.peek, y: hideout.y };
-  if (age < 11.8) {
-    const progress = easeInOut(getProgress(age, 4.8, 6));
+  const peeked = easeInOut(getProgress(age, hiddenAt + 1.2, hiddenAt + 2.2));
+  if (age < rhinoLeavesAt) {
     const shiver = Math.floor(age * 11) % 2;
     return {
       ...pose,
-      x: walkBetween(hideout, peek, progress).x + shiver,
-      y: hideout.y,
+      ...getRouteSpot(route, route.length),
+      x: hideout.x - hideout.peek * peeked + shiver,
       frame: isBlinking(age, 4) ? 6 : 7 + (Math.floor(age * 1.5) % 2),
       isFlipped: true
     };
   }
+
+  const progress = getProgress(age, rhinoLeavesAt, getRhinoBackAt(layout));
+  const travelled = getTravelled(route, progress);
+  const spot = getRouteSpot(route, route.length - travelled);
   return {
     ...pose,
-    x: walkBetween(peek, rhino, getProgress(age, 11.8, 17.6)).x,
-    y: walkBetween(peek, rhino, getProgress(age, 14, 17.6)).y,
-    frame: 22 + (Math.floor(age * 6.5) % 6),
-    isFlipped: rhino.x < peek.x
+    ...spot,
+    x: spot.x - hideout.peek * (1 - progress) ** 3,
+    frame: 22 + (Math.floor((travelled / rhinoWalkStride) * 6) % 6),
+    isFlipped: rhino.x < hideout.x
   };
 }
 
@@ -117,12 +143,19 @@ export function getRhinoPose(
   blazedAt: number
 ): RhinoPose {
   const blazeAge = time - blazedAt;
-  if (blazeAge < blazeSeconds) return getFleeingRhinoPose(layout, blazeAge);
+  const backAt = getRhinoBackAt(layout);
+  if (blazeAge < backAt) return getFleeingRhinoPose(layout, blazeAge);
 
   const petAge = time - pettedAt;
-  const clock = Math.min(petAge, blazeAge - blazeSeconds);
+  const clock = Math.min(petAge, blazeAge - backAt);
   const moment = clock % 48;
-  const pose = { ...layout.rhino, height: 0, isFlipped: false, isHome: true };
+  const pose = {
+    ...layout.rhino,
+    scale: 1,
+    height: 0,
+    isFlipped: false,
+    isHome: true
+  };
   if (petAge < jumpSeconds) {
     return {
       ...pose,
@@ -162,10 +195,54 @@ type HumanPose = Spot & {
   isInside: boolean;
 };
 
-export function getDoorOpenness(age: number) {
-  const goingIn = getProgress(age, 1.9, 2.4) - getProgress(age, 3.1, 3.7);
-  const comingOut = getProgress(age, 12.2, 12.8) - getProgress(age, 14, 14.6);
-  return goingIn + comingOut;
+// Just in front of the log, where the camper's feet are when sitting.
+function getStandingSpot({ human }: SceneLayout) {
+  return { x: human.x - 10, y: human.y + 2 };
+}
+
+function getDoorstep({ cabin }: SceneLayout) {
+  return { x: cabin.x + 1, y: cabin.y - 4 };
+}
+
+function getCamperRoute(layout: SceneLayout) {
+  const start = getStandingSpot(layout);
+  // Steps around the end of the log instead of through it.
+  const bend = { x: start.x - 5, y: start.y - 20 };
+  return createRoute(start, bend, getDoorstep(layout), cabinScale);
+}
+
+export function getCamperTimes(layout: SceneLayout) {
+  const { length } = getCamperRoute(layout);
+  const runsAt = 1.15;
+  const arrivesAt = runsAt + length / camperRunSpeed;
+  const comesOutAt = 13.4;
+  const isBackAt = comesOutAt + length / camperWalkSpeed;
+  return {
+    standsUpAt: 0.35,
+    turnsAt: 0.9,
+    runsAt,
+    arrivesAt,
+    isInsideAt: arrivesAt + 0.55,
+    leavesRoomAt: comesOutAt - 0.65,
+    comesOutAt,
+    isBackAt,
+    isSeatedAt: isBackAt + 1.1
+  };
+}
+
+export function getBlazeSeconds(layout: SceneLayout) {
+  return getCamperTimes(layout).isSeatedAt;
+}
+
+export function getDoorOpenness(layout: SceneLayout, age: number) {
+  const times = getCamperTimes(layout);
+  const { arrivesAt, isInsideAt, leavesRoomAt, comesOutAt } = times;
+  return (
+    getProgress(age, arrivesAt - 0.5, arrivesAt) -
+    getProgress(age, isInsideAt + 0.1, isInsideAt + 0.7) +
+    getProgress(age, leavesRoomAt - 0.6, leavesRoomAt) -
+    getProgress(age, comesOutAt + 0.6, comesOutAt + 1.2)
+  );
 }
 
 function getSittingHumanPose(layout: SceneLayout, frame: number): HumanPose {
@@ -181,37 +258,102 @@ function getSittingHumanPose(layout: SceneLayout, frame: number): HumanPose {
   };
 }
 
-function getFleeingHumanPose(layout: SceneLayout, age: number): HumanPose {
-  // It takes a moment to notice the fire.
-  if (age < 0.3) return getSittingHumanPose(layout, 10);
-
-  const { human, cabin } = layout;
-  const doorstep = { x: cabin.x + 2, y: cabin.y - 4 };
-  // Out of sight behind the wall, to the right of the door.
-  const room = { x: cabin.x + 21, y: cabin.y - 9 };
-  const isReturning = age > 8;
-  const walked = isReturning
-    ? 1 - getProgress(age, 13.5, 17.6)
-    : getProgress(age, 0.5, 2.4);
-  const entered = isReturning
-    ? 1 - getProgress(age, 12.8, 13.5)
-    : getProgress(age, 2.4, 3);
-  const isInDoorway = entered > 0;
-  const path = isInDoorway
-    ? { from: doorstep, to: room, progress: entered }
-    : { from: human, to: doorstep, progress: walked };
-  const speed = isReturning ? 6.5 : 13;
-
+function getDoorwayPose(layout: SceneLayout, entered: number) {
+  const doorstep = getDoorstep(layout);
+  // The room is behind the wall to the right of the door.
   return {
-    ...walkBetween(path.from, path.to, path.progress),
-    sprite: isReturning ? "humanWalk" : "humanRun",
-    frame: Math.floor(age * speed) % 6,
-    // The cabin is further away, so the camper gets smaller on the way there.
-    scale: 1 - walked * 0.45,
-    isFlipped: path.to.x > path.from.x !== isReturning,
-    isHome: false,
-    isInDoorway,
+    x: doorstep.x + easeInOut(entered) * 20,
+    y: doorstep.y - Math.min(1, entered * 2) * 5,
+    scale: cabinScale,
+    isInDoorway: true,
     isInside: entered >= 1
+  };
+}
+
+function getStridingFrame(travelled: number, stride: number) {
+  return Math.floor((travelled / stride) * 8) % 8;
+}
+
+function getFleeingHumanPose(layout: SceneLayout, age: number): HumanPose {
+  const times = getCamperTimes(layout);
+  // It takes a moment to notice the fire.
+  if (age < times.standsUpAt) return getSittingHumanPose(layout, 10);
+
+  const pose = {
+    scale: 1,
+    isFlipped: false,
+    isHome: false,
+    isInDoorway: false,
+    isInside: false
+  };
+  const isHouseOnLeft = layout.cabin.x < layout.human.x;
+  const route = getCamperRoute(layout);
+
+  if (age < times.turnsAt) {
+    const progress = getProgress(age, times.standsUpAt, times.turnsAt);
+    return {
+      ...pose,
+      ...layout.human,
+      sprite: "humanStand",
+      frame: Math.floor(progress * 7.99)
+    };
+  }
+  if (age < times.runsAt) {
+    const progress = getProgress(age, times.turnsAt, times.runsAt);
+    return {
+      ...pose,
+      ...getStandingSpot(layout),
+      sprite: "humanTurn",
+      frame: Math.floor(progress * 2.99)
+    };
+  }
+  if (age < times.arrivesAt) {
+    const progress = getProgress(age, times.runsAt, times.arrivesAt);
+    const travelled = getTravelled(route, progress);
+    return {
+      ...pose,
+      ...getRouteSpot(route, travelled),
+      sprite: "humanRun",
+      frame: getStridingFrame(travelled, camperRunStride),
+      isFlipped: isHouseOnLeft
+    };
+  }
+  if (age < times.leavesRoomAt) {
+    const entered = getProgress(age, times.arrivesAt, times.isInsideAt);
+    return {
+      ...pose,
+      ...getDoorwayPose(layout, entered),
+      sprite: "humanRun",
+      frame: Math.floor(age * 18) % 8
+    };
+  }
+  if (age < times.comesOutAt) {
+    const left = getProgress(age, times.leavesRoomAt, times.comesOutAt);
+    return {
+      ...pose,
+      ...getDoorwayPose(layout, 1 - left),
+      sprite: "humanWalk",
+      frame: Math.floor(age * 11) % 8,
+      isFlipped: isHouseOnLeft
+    };
+  }
+  if (age < times.isBackAt) {
+    const progress = getProgress(age, times.comesOutAt, times.isBackAt);
+    const travelled = getTravelled(route, progress);
+    return {
+      ...pose,
+      ...getRouteSpot(route, route.length - travelled),
+      sprite: "humanWalk",
+      frame: getStridingFrame(travelled, camperWalkStride),
+      isFlipped: isHouseOnLeft
+    };
+  }
+  const seated = getProgress(age, times.isBackAt, times.isSeatedAt);
+  return {
+    ...pose,
+    ...layout.human,
+    sprite: "humanStand",
+    frame: 7 - Math.floor(easeInOut(seated) * 7.99)
   };
 }
 
@@ -222,6 +364,7 @@ export function getHumanPose(
   blazedAt: number
 ): HumanPose {
   const blazeAge = time - blazedAt;
+  const blazeSeconds = getBlazeSeconds(layout);
   if (blazeAge < blazeSeconds) return getFleeingHumanPose(layout, blazeAge);
 
   const waveAge = time - wavedAt;

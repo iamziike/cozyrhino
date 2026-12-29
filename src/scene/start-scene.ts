@@ -1,7 +1,8 @@
 import { atlasSize, type SpriteName } from "@/scene/atlas";
 import {
-  blazeSeconds,
+  getBlazeSeconds,
   getBlazeSize,
+  getCamperTimes,
   getDoorOpenness,
   getHumanPose,
   getRhinoPose
@@ -150,7 +151,7 @@ function getPoses(layout: SceneLayout, moment: Moment) {
     rhino: getRhinoPose(layout, time, pettedAt, blazedAt),
     human: getHumanPose(layout, time, wavedAt, blazedAt),
     bird: getBirdPose(layout, bird, time),
-    doorOpenness: getDoorOpenness(time - blazedAt)
+    doorOpenness: getDoorOpenness(layout, time - blazedAt)
   };
 }
 
@@ -224,19 +225,32 @@ function drawGroundShadows(
       shadow
     )
   );
-  if (human.isHome) {
+  if (!human.isHome) {
     sunAndFire.forEach((shadow) =>
-      drawShadow(world, shadowSheet, "human", human, human.frame, false, {
+      drawShadow(world, shadowSheet, "log", layout.human, 0, false, {
         ...shadow,
         lean: shadow.lean * shadow.side
       })
     );
   }
+  if (!human.isInDoorway) {
+    sunAndFire.forEach((shadow) =>
+      drawShadow(
+        world,
+        shadowSheet,
+        human.sprite,
+        human,
+        human.frame,
+        human.isFlipped,
+        { ...shadow, lean: shadow.lean * shadow.side }
+      )
+    );
+  }
 
-  const closeness = 1 - rhino.height / 45;
+  const closeness = (1 - rhino.height / 45) * rhino.scale;
   drawContactShadow(
     world,
-    { x: rhino.x + 2, y: rhino.y - 3 },
+    { x: rhino.x + 2, y: rhino.y - 3 * rhino.scale },
     38 * closeness,
     7 * closeness
   );
@@ -258,16 +272,17 @@ function drawRhino(
   { rhino }: Poses,
   { time, pettedAt }: Moment
 ) {
-  const { x, frame, isFlipped } = rhino;
+  const { x, frame, isFlipped, scale } = rhino;
   const y = rhino.y - rhino.height;
   const wasJustPetted = time - pettedAt < 3;
   const isExcited = rhino.isHome ? wasJustPetted : true;
 
   drawSprite(world, sheet, "tail", x, y, {
     frame: getTailFrame(time, isExcited),
-    isFlipped
+    isFlipped,
+    scale
   });
-  drawSprite(world, sheet, "rhino", x, y, { frame, isFlipped });
+  drawSprite(world, sheet, "rhino", x, y, { frame, isFlipped, scale });
   drawLandingDust(world, layout.rhino, time - pettedAt);
 }
 
@@ -325,12 +340,12 @@ function drawForeground(
   drawLanterns(world, sheet, "lantern", layout, time);
   drawSprite(world, sheet, "pit", fire.x, fire.y);
   if (!isRhinoBehindCabin) drawRhino(scene, sheet, poses, moment);
+  const isBehindLog = human.y < layout.human.y - 3;
+  if (isBehindLog && !human.isInside) drawCamper(scene, sheet, human);
   if (!human.isHome) {
     drawSprite(world, sheet, "log", layout.human.x, layout.human.y);
   }
-  if (!human.isInside) {
-    drawCamper(scene, sheet, human);
-  }
+  if (!isBehindLog) drawCamper(scene, sheet, human);
   if (settings.life === "day") drawButterflies(world, layout, seed, time);
   drawLeaves(world, layout, seed, time);
 }
@@ -447,7 +462,10 @@ function drawPeekingCamper(
   blazeAge: number
 ) {
   const { cabin } = layout;
-  const rise = clamp(Math.min(blazeAge - 4.6, 11.8 - blazeAge) * 1.6, 0, 1);
+  const { isInsideAt, leavesRoomAt } = getCamperTimes(layout);
+  const appeared = blazeAge - isInsideAt - 1.1;
+  const remaining = leavesRoomAt - 1 - blazeAge;
+  const rise = clamp(Math.min(appeared, remaining) * 1.6, 0, 1);
   const duck = Math.sin(blazeAge * 1.5) > 0.9 ? 12 : 0;
 
   lit.clearRect(0, 0, layout.width, layout.height);
@@ -666,7 +684,8 @@ export function startScene({
     );
   }
 
-  const isEveryoneHiding = () => getTime() - state.blazedAt < blazeSeconds;
+  const isEveryoneHiding = () =>
+    getTime() - state.blazedAt < getBlazeSeconds(state.scene.layout);
 
   function sendBirdToRoof(restSeconds: number) {
     state.bird = sendBird(
@@ -794,7 +813,7 @@ export function startScene({
     feedFire() {
       if (isEveryoneHiding()) return;
       state.blazedAt = getTime();
-      sendBirdToRoof(blazeSeconds);
+      sendBirdToRoof(getBlazeSeconds(state.scene.layout));
     },
     stop() {
       cancelAnimationFrame(state.request);
