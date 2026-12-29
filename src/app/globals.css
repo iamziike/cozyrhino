@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  --font-body: var(--font-atkinson), sans-serif;
+  --font-pixel: var(--font-jersey), monospace;
+
+  --color-ink: #2b2438;
+  --color-cream: #f6e7c8;
+  --color-earth: #4a2f2a;
+  --color-bark: #8a5638;
+  --color-honey: #eebf78;
+  --color-moss: #b4c79a;
+  --color-berry: #a93238;
+
+  --ease-pixel: steps(4, end);
+
+  --animate-twinkle: twinkle 3s steps(2, end) infinite;
+  --animate-drift: drift 48s steps(48, end) infinite alternate;
+  --animate-smoke: smoke 4.5s steps(9, end) infinite;
+  --animate-flame-second: flame-second 0.6s step-end infinite;
+  --animate-flame-third: flame-third 0.6s step-end infinite;
+  --animate-breathe: breathe 2.4s step-end infinite;
+  --animate-nod: breathe 2.4s step-end 0.3s infinite;
+  --animate-blink: blink 4s step-end infinite;
+  --animate-swish: swish 1.6s step-end infinite;
+  --animate-peck: peck 5s step-end infinite;
+  --animate-hop: hop 0.5s steps(8, end);
+  --animate-flutter: flutter 1.4s steps(14, end);
+  --animate-float-away: float-away 1.2s steps(10, end) forwards;
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes drift {
+    to {
+      transform: translateX(calc(-48 * var(--pixel)));
+    }
+  }
+
+  @keyframes smoke {
+    0% {
+      opacity: 0.8;
+      transform: translate(0, 0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(6 * var(--pixel)), calc(-18 * var(--pixel)));
+    }
+  }
+
+  @keyframes flame-second {
+    0%,
+    66% {
+      opacity: 0;
+    }
+    33% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes flame-third {
+    0% {
+      opacity: 0;
+    }
+    66% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes breathe {
+    50% {
+      transform: translateY(var(--pixel));
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    96% {
+      opacity: 0;
+    }
+    92% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes swish {
+    50% {
+      transform: rotate(18deg);
+    }
+  }
+
+  @keyframes peck {
+    0%,
+    74%,
+    82% {
+      transform: none;
+    }
+    70%,
+    78% {
+      transform: translateY(var(--pixel)) rotate(14deg);
+    }
+  }
+
+  @keyframes hop {
+    40% {
+      transform: translateY(calc(-8 * var(--pixel)));
+    }
+  }
+
+  @keyframes flutter {
+    25% {
+      transform: translate(calc(-6 * var(--pixel)), calc(-16 * var(--pixel)));
+    }
+    60% {
+      transform: translate(calc(8 * var(--pixel)), calc(-20 * var(--pixel)));
+    }
+  }
+
+  @keyframes float-away {
+    to {
+      opacity: 0;
+      transform: translateY(calc(-14 * var(--pixel)));
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --pixel: 3px;
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --pixel: 4px;
+    }
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --pixel: 5px;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :focus-visible {
+    outline: var(--pixel) solid var(--color-cream);
+    outline-offset: var(--pixel);
+  }
+
+  .text-ink :focus-visible {
+    outline-color: var(--color-ink);
+  }
+}
+
+@utility bg-night-sky {
+  background-image: linear-gradient(
+    #14283f 0 22%,
+    #1a3550 22% 42%,
+    #234a62 42% 60%,
+    #346476 60% 76%,
+    #5b8a88 76%
+  );
+}
+
+@utility pixel-frame {
+  box-shadow:
+    0 var(--pixel) var(--color-ink),
+    0 calc(-1 * var(--pixel)) var(--color-ink),
+    var(--pixel) 0 var(--color-ink),
+    calc(-1 * var(--pixel)) 0 var(--color-ink);
+}
+
+@utility pixel-button {
+  @apply inline-block bg-berry px-5 py-3 text-lg font-bold text-cream pixel-frame hover:bg-[#8c2430] active:translate-y-1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
