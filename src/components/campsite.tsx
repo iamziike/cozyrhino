@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AtlasSprite } from "@/components/atlas-sprite";
+import { SoundButton } from "@/components/sound-button";
 import { site } from "@/constants/site";
 import { getNextPeriod, getPeriod } from "@/lib/day-period";
 import type { Spot } from "@/scene/layout";
 import { type SceneSpots, startScene } from "@/scene/start-scene";
+import { startSounds } from "@/sound/start-sounds";
 
 type SceneButtonProps = {
   label: string;
@@ -47,6 +49,8 @@ export function Campsite() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const sceneRef = useRef<ReturnType<typeof startScene>>(null);
+  const soundsRef = useRef<ReturnType<typeof startSounds>>(null);
+  const [isSoundOn, setIsSoundOn] = useState(false);
   const [spots, setSpots] = useState<SceneSpots>(null);
 
   useEffect(() => {
@@ -64,6 +68,8 @@ export function Campsite() {
     return () => {
       sheet.onload = null;
       sceneRef.current?.stop();
+      soundsRef.current?.stop();
+      soundsRef.current = null;
     };
   }, []);
 
@@ -78,6 +84,21 @@ export function Campsite() {
 
     return () => clearInterval(timer);
   }, []);
+
+  const changeSound = (isOn: boolean) => {
+    soundsRef.current ??= startSounds();
+    soundsRef.current.setOn(isOn);
+    setIsSoundOn(isOn);
+  };
+
+  // Browsers only allow sound after a click, so the first one wakes the forest.
+  const wakeForest = () => {
+    if (!soundsRef.current) changeSound(true);
+  };
+
+  const feedFire = () => {
+    if (sceneRef.current.feedFire()) soundsRef.current.playBurst();
+  };
 
   return (
     <section className="relative h-svh min-h-120 overflow-hidden bg-(image:--sky)">
@@ -95,7 +116,7 @@ export function Campsite() {
         className={`absolute top-0 left-0 transition-opacity duration-700 [image-rendering:pixelated] ${spots ? "" : "opacity-0"}`}
       />
       {spots && (
-        <>
+        <div onClickCapture={wakeForest}>
           <SceneButton
             label="Change the time of day"
             spot={spots.orb}
@@ -122,9 +143,9 @@ export function Campsite() {
             spot={spots.fire}
             width={46}
             height={48}
-            onClick={() => sceneRef.current.feedFire()}
+            onClick={feedFire}
           />
-        </>
+        </div>
       )}
       <div className="pointer-events-none relative mt-3 text-center sm:mt-6">
         <p className="mb-3 px-4 text-base text-cream pixel-outline sm:mb-5 sm:text-3xl">
@@ -137,6 +158,7 @@ export function Campsite() {
           Say hello
         </a>
       </div>
+      <SoundButton isOn={isSoundOn} onClick={() => changeSound(!isSoundOn)} />
     </section>
   );
 }

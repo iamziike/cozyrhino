@@ -15,6 +15,19 @@ The colours and creatures of each time of day are in `src/scene/periods.ts`, and
 
 All the pictures share `public/scene/atlas.png`, and `src/scene/atlas.ts` says where each one is.
 
+The sounds are in `public/sounds`, and `src/sound/start-sounds.ts` sets how loud each one is at each time of day.
+
+## Sounds
+
+These are all CC0, recorded by Joseph Sardin for [BigSoundBank](https://bigsoundbank.com), trimmed and made to loop:
+
+- Fire: [Big Branching Fire #1](https://bigsoundbank.com/big-branching-fire-1-s0987.html)
+- Burst: [Gasoline Fire #1](https://bigsoundbank.com/gasoline-fire-1-s1340.html)
+- Birds: [Birds Waking #4](https://bigsoundbank.com/birds-waking-4-s1906.html)
+- Wind: [Forest, Wind in the Trees](https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html)
+- Crickets: [Field Cricket](https://bigsoundbank.com/field-cricket-s1020.html)
+- Owl: [Tawny Owl #1](https://bigsoundbank.com/tawny-owl-1-s1763.html)
+
 ## Art
 
 These are all CC0, recoloured to fit:

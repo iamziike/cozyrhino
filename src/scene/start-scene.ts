@@ -811,9 +811,10 @@ export function startScene({
       if (state.bird.perch === "hat") sendBirdToRoof(10);
     },
     feedFire() {
-      if (isEveryoneHiding()) return;
+      if (isEveryoneHiding()) return false;
       state.blazedAt = getTime();
       sendBirdToRoof(getBlazeSeconds(state.scene.layout));
+      return true;
     },
     stop() {
       cancelAnimationFrame(state.request);
