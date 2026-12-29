@@ -7,51 +7,8 @@
   --color-ink: #2a1f3d;
   --color-cream: #fff1dc;
   --color-earth: #2f2140;
-  --color-bark: #87503f;
   --color-scarf: #c23a37;
   --color-scarf-dark: #a32d30;
-
-  --animate-swing: swing 5s ease-in-out infinite alternate;
-  --animate-flicker: flicker 2.3s step-end infinite;
-  --animate-bird: play-bird 2.6s steps(9) infinite;
-
-  @keyframes swing {
-    from {
-      transform: rotate(-2.5deg);
-    }
-    to {
-      transform: rotate(2.5deg);
-    }
-  }
-
-  @keyframes flicker {
-    0% {
-      opacity: 0.9;
-    }
-    14% {
-      opacity: 0.65;
-    }
-    22% {
-      opacity: 1;
-    }
-    47% {
-      opacity: 0.75;
-    }
-    58% {
-      opacity: 0.95;
-    }
-    81% {
-      opacity: 0.7;
-    }
-  }
-
-  @keyframes play-bird {
-    to {
-      background-position-x: calc(
-        var(--sprite-start) - 9 * var(--sprite-width)
-      );
-    }
-  }
 }
 
 @layer base {
@@ -59,19 +16,19 @@
     --pixel: 2px;
   }
 
-  @media (width >= 68rem) and (height >= 38rem) {
+  @media (width >= 68rem) and (height >= 47rem) {
     :root {
       --pixel: 3px;
     }
   }
 
-  @media (width >= 105rem) and (height >= 56rem) {
+  @media (width >= 105rem) and (height >= 70rem) {
     :root {
       --pixel: 4px;
     }
   }
 
-  @media (width >= 150rem) and (height >= 75rem) {
+  @media (width >= 150rem) and (height >= 90rem) {
     :root {
       --pixel: 5px;
     }
@@ -96,41 +53,10 @@
     outline: 3px solid var(--color-cream);
     outline-offset: 3px;
   }
-
-  #contact :focus-visible {
-    outline-color: var(--wall-text);
-  }
 }
 
 @utility atlas-sprite {
   background-image: url("/scene/atlas.png");
-  background-position-x: calc(
-    var(--sprite-start) - var(--frame, 0) * var(--sprite-width)
-  );
-  image-rendering: pixelated;
-}
-
-@utility bg-wall {
-  background: repeating-linear-gradient(
-    var(--wall) 0 calc(17 * var(--pixel)),
-    var(--wall-line) 0 calc(18 * var(--pixel))
-  );
-}
-
-@utility bg-ladder {
-  --rail: linear-gradient(var(--color-bark), var(--color-bark));
-  background:
-    var(--rail) left / calc(3 * var(--pixel)) 100% no-repeat,
-    var(--rail) right / calc(3 * var(--pixel)) 100% no-repeat,
-    repeating-linear-gradient(
-      transparent 0 calc(6 * var(--pixel)),
-      #b97a5a 0 calc(8 * var(--pixel)),
-      #6a3d3a 0 calc(9 * var(--pixel))
-    );
-}
-
-@utility bg-lantern-glow {
-  background: url("/scene/lantern-glow.png") center / 100% 100%;
   image-rendering: pixelated;
 }
 
@@ -157,42 +83,6 @@
       var(--pixel) 0 var(--color-ink),
       calc(-1 * var(--pixel)) 0 var(--color-ink);
   }
-}
-
-@utility pixel-corners {
-  --one: var(--pixel);
-  --two: calc(2 * var(--pixel));
-  --four: calc(4 * var(--pixel));
-  clip-path: polygon(
-    0 var(--four),
-    var(--one) var(--four),
-    var(--one) var(--two),
-    var(--two) var(--two),
-    var(--two) var(--one),
-    var(--four) var(--one),
-    var(--four) 0,
-    calc(100% - var(--four)) 0,
-    calc(100% - var(--four)) var(--one),
-    calc(100% - var(--two)) var(--one),
-    calc(100% - var(--two)) var(--two),
-    calc(100% - var(--one)) var(--two),
-    calc(100% - var(--one)) var(--four),
-    100% var(--four),
-    100% calc(100% - var(--four)),
-    calc(100% - var(--one)) calc(100% - var(--four)),
-    calc(100% - var(--one)) calc(100% - var(--two)),
-    calc(100% - var(--two)) calc(100% - var(--two)),
-    calc(100% - var(--two)) calc(100% - var(--one)),
-    calc(100% - var(--four)) calc(100% - var(--one)),
-    calc(100% - var(--four)) 100%,
-    var(--four) 100%,
-    var(--four) calc(100% - var(--one)),
-    var(--two) calc(100% - var(--one)),
-    var(--two) calc(100% - var(--two)),
-    var(--one) calc(100% - var(--two)),
-    var(--one) calc(100% - var(--four)),
-    0 calc(100% - var(--four))
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {

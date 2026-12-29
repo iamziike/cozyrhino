@@ -1,48 +1,24 @@
 :root,
 [data-period="sunset"] {
   --sky: linear-gradient(#2b2458, #96457c 35%, #ffcb75 70%);
-  --wall: #e8a988;
-  --wall-line: #d99478;
-  --wall-text: #2a1f3d;
-  --lamps: 1;
 }
 
 [data-period="sunrise"] {
   --sky: linear-gradient(#3f4a86, #a077a6 35%, #ffd59a 70%);
-  --wall: #efb899;
-  --wall-line: #e0a389;
-  --wall-text: #2a1f3d;
-  --lamps: 0.6;
 }
 
 [data-period="morning"] {
   --sky: linear-gradient(#4d9fdc, #8dc9ee 35%, #eaf6ee 70%);
-  --wall: #f9c9a6;
-  --wall-line: #efb892;
-  --wall-text: #2a1f3d;
-  --lamps: 0;
 }
 
 [data-period="afternoon"] {
   --sky: linear-gradient(#2f86d1, #69b0e6 35%, #d8edf0 70%);
-  --wall: #f9c9a6;
-  --wall-line: #efb892;
-  --wall-text: #2a1f3d;
-  --lamps: 0;
 }
 
 [data-period="evening"] {
   --sky: linear-gradient(#14163c, #443066 35%, #d98079 70%);
-  --wall: #6b4056;
-  --wall-line: #5d364e;
-  --wall-text: #fff1dc;
-  --lamps: 1;
 }
 
 [data-period="night"] {
   --sky: linear-gradient(#070b22, #142148 35%, #41618c 70%);
-  --wall: #453150;
-  --wall-line: #3a2947;
-  --wall-text: #fff1dc;
-  --lamps: 1;
 }

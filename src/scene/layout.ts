@@ -18,7 +18,7 @@ export function createLayout(width: number, height: number) {
     : { x: fire.x - 118, y: fire.y - 8 };
   const human = isNarrow ? place(0.9, 0.51) : { x: fire.x + 52, y: fire.y };
   const cabin = isNarrow ? place(0.5, 0.28) : place(0.77, 0.27);
-  const lamp = isNarrow ? place(0.08, 0.46) : place(0.94, 0.5);
+  const lamp = isNarrow ? place(0.13, 0.46) : place(0.93, 0.56);
 
   return {
     width,
@@ -31,7 +31,7 @@ export function createLayout(width: number, height: number) {
     human,
     cabin,
     lamp,
-    door: { x: cabin.x + 11, y: cabin.y + 6 },
+    door: { x: cabin.x + 14, y: cabin.y + 3 },
     chimney: { x: cabin.x + 28, y: cabin.y - 160 },
     puddle: {
       x: rhino.x + 46,
@@ -84,7 +84,7 @@ export function getPathEdges(layout: SceneLayout, y: number) {
     layout.door.x +
     Math.sin(progress * 2.6) * (layout.isNarrow ? -30 : 26) +
     progress * 8;
-  const halfWidth = 7 + progress * 20 + Math.sin(y * 0.7) * 1.2;
+  const halfWidth = 12 + progress * 16 + Math.sin(y * 0.7) * 1.2;
   return { left: center - halfWidth, right: center + halfWidth };
 }
 

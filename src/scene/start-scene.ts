@@ -1,13 +1,16 @@
-import { atlasSize } from "@/scene/atlas";
+import { atlasSize, type SpriteName } from "@/scene/atlas";
 import { getBirdPose } from "@/scene/bird";
+import { createCabinBlades, drawCabin, drawCabinShadow } from "@/scene/cabin";
 import {
+  drawContactShadow,
   drawFlames,
   drawHearts,
-  drawRhinoTail,
+  drawLandingDust,
   drawShadow,
   getHumanFrame,
   getRhinoFrame,
   getRhinoHop,
+  getTailFrame,
   isDrinking
 } from "@/scene/camp";
 import {
@@ -27,6 +30,7 @@ import {
 } from "@/scene/creatures";
 import { drawSprite } from "@/scene/draw-sprite";
 import { createForest, drawMountains, drawTree } from "@/scene/forest";
+import { drawLanterns, getLanterns } from "@/scene/lamp";
 import { createLayout, type SceneLayout } from "@/scene/layout";
 import {
   createLights,
@@ -75,6 +79,7 @@ function createWorld(width: number, height: number, seed: number) {
     forest: createForest(layout, seed),
     meadow: createMeadow(layout, seed),
     mist: createMist(layout),
+    cabinBlades: createCabinBlades(layout, seed),
     farBlades: blades.filter(isBehindCabin),
     middleBlades: blades.filter(isBetween),
     frontBlades: blades.filter(isInFront),
@@ -122,25 +127,18 @@ type Moment = {
   pointer: { x: number; y: number } | null;
 };
 
-function drawWorld(
+function isBesideCabin({ cabin }: SceneLayout, tree: { x: number; y: number }) {
+  return tree.x > cabin.x && tree.y > cabin.y;
+}
+
+function drawBackground(
   scene: World,
   images: PeriodImages,
   sheet: HTMLImageElement,
-  tinted: { shadow: HTMLCanvasElement; glass: HTMLCanvasElement },
-  seed: number,
-  { time, pettedAt, wavedAt }: Moment
+  time: number
 ) {
-  const { layout, forest } = scene;
+  const { layout, forest, world } = scene;
   const { settings } = images;
-  const { world } = scene;
-  const { rhino, human, fire, cabin, lamp } = layout;
-  const rhinoFrame = getRhinoFrame(time, pettedAt);
-  const humanFrame = getHumanFrame(time, wavedAt);
-  const rhinoTop = rhino.y - getRhinoHop(time, pettedAt);
-  const fireShadow = {
-    length: 0.16,
-    strength: settings.shadow.strength > 0 ? 0 : 0.34 * getFlicker(time, 2)
-  };
 
   world.clearRect(0, 0, layout.width, layout.height);
   drawMountains(world, layout, images.mountains);
@@ -160,38 +158,84 @@ function drawWorld(
   drawFlowers(world, scene.farFlowers, time);
   drawSmoke(world, layout.chimney, time);
   forest.near.forEach((tree) => {
-    if (tree.y > cabin.y) return;
+    if (isBesideCabin(layout, tree)) return;
     drawTree(world, sheet, tree, time);
   });
-  drawShadow(world, tinted.shadow, "cabin", cabin, 0, settings.shadow);
-  drawSprite(world, sheet, "cabin", cabin.x, cabin.y);
-  drawSprite(
+}
+
+// Shadows go on the solid ground: see-through pixels would pick up the light's own colour.
+function drawGroundShadows(
+  { world, layout }: World,
+  settings: PeriodImages["settings"],
+  shadowSheet: HTMLCanvasElement,
+  { time, pettedAt, wavedAt }: Moment
+) {
+  const { rhino, human, fire, cabin, lamp } = layout;
+  const rhinoFrame = getRhinoFrame(time, pettedAt);
+  const humanFrame = getHumanFrame(time, wavedAt);
+  const rhinoTop = rhino.y - getRhinoHop(time, pettedAt);
+  const fireShadow = {
+    length: 0.16,
+    strength: settings.shadow.strength > 0 ? 0 : 0.34 * getFlicker(time, 2)
+  };
+
+  drawShadow(world, shadowSheet, "cabin", cabin, 0, settings.shadow);
+  drawContactShadow(world, lamp, 8, 2);
+  drawCabinShadow(world, layout);
+  drawShadow(world, shadowSheet, "rhino", rhino, rhinoFrame, settings.shadow);
+  drawShadow(world, shadowSheet, "human", human, humanFrame, settings.shadow);
+  drawShadow(world, shadowSheet, "rhino", rhino, rhinoFrame, {
+    ...fireShadow,
+    lean: 0.9 + Math.sin(time * 8) * 0.05
+  });
+  drawShadow(world, shadowSheet, "human", human, humanFrame, {
+    ...fireShadow,
+    lean: -0.9 + Math.sin(time * 7) * 0.05
+  });
+  const closeness = 1 - (rhino.y - rhinoTop) / 45;
+  drawContactShadow(
     world,
-    settings.lamps > 0 ? sheet : tinted.glass,
-    "cabinLights",
-    cabin.x,
-    cabin.y
+    { x: rhino.x + 2, y: rhino.y - 3 },
+    38 * closeness,
+    7 * closeness
   );
+  drawContactShadow(world, { x: human.x + 8, y: human.y - 2 }, 28, 5);
+  drawContactShadow(world, { x: fire.x, y: fire.y + 2 }, 30, 8);
+}
+
+function drawForeground(
+  scene: World,
+  images: PeriodImages,
+  sheet: HTMLImageElement,
+  glass: HTMLCanvasElement,
+  seed: number,
+  { time, pettedAt, wavedAt }: Moment
+) {
+  const { layout, forest } = scene;
+  const { settings } = images;
+  const { world } = scene;
+  const { rhino, human, fire, lamp } = layout;
+  const rhinoFrame = getRhinoFrame(time, pettedAt);
+  const humanFrame = getHumanFrame(time, wavedAt);
+  const rhinoTop = rhino.y - getRhinoHop(time, pettedAt);
+
+  world.clearRect(0, 0, layout.width, layout.height);
+  drawCabin(world, sheet, settings.lamps > 0 ? sheet : glass, layout);
+  drawBlades(world, scene.cabinBlades, time);
   forest.near.forEach((tree) => {
-    if (tree.y <= cabin.y) return;
+    if (!isBesideCabin(layout, tree)) return;
     drawTree(world, sheet, tree, time);
   });
   drawBlades(world, scene.middleBlades, time);
   drawFlowers(world, scene.middleFlowers, time);
   drawSprite(world, sheet, "lamp", lamp.x, lamp.y);
-  drawShadow(world, tinted.shadow, "rhino", rhino, rhinoFrame, settings.shadow);
-  drawShadow(world, tinted.shadow, "human", human, humanFrame, settings.shadow);
-  drawShadow(world, tinted.shadow, "rhino", rhino, rhinoFrame, {
-    ...fireShadow,
-    lean: 0.9 + Math.sin(time * 8) * 0.05
-  });
-  drawShadow(world, tinted.shadow, "human", human, humanFrame, {
-    ...fireShadow,
-    lean: -0.9 + Math.sin(time * 7) * 0.05
-  });
+  drawLanterns(world, sheet, "lantern", layout, time);
   drawSprite(world, sheet, "pit", fire.x, fire.y);
-  drawRhinoTail(world, rhino.x, rhinoTop, time);
+  drawSprite(world, sheet, "tail", rhino.x, rhinoTop, {
+    frame: getTailFrame(time, pettedAt)
+  });
   drawSprite(world, sheet, "rhino", rhino.x, rhinoTop, { frame: rhinoFrame });
+  drawLandingDust(world, rhino, time - pettedAt);
   drawSprite(world, sheet, "human", human.x, human.y, { frame: humanFrame });
 
   const bird = getBirdPose(layout, time, pettedAt);
@@ -253,13 +297,9 @@ function drawGlows(
 
   context.globalAlpha = settings.lamps;
   drawSprite(context, sheet, "cabinLights", layout.cabin.x, layout.cabin.y);
-  context.globalAlpha = settings.lamps;
-  drawSprite(context, sheet, "lampLight", layout.lamp.x, layout.lamp.y);
+  drawLanterns(context, sheet, "lanternLight", layout, time);
   context.globalAlpha = 1;
 
-  if (settings.life !== "day") {
-    drawMoths(context, { x: layout.lamp.x + 12, y: layout.lamp.y - 34 }, time);
-  }
   drawFlames(context, layout.fire, time);
   drawLight(
     context,
@@ -268,13 +308,16 @@ function drawGlows(
     layout.fire.y - 14,
     settings.fire * 0.17 * flicker
   );
-  drawLight(
-    context,
-    lights.lamp[0],
-    layout.lamp.x + 12,
-    layout.lamp.y - 34,
-    settings.lamps * 0.3 * flicker
-  );
+  getLanterns(layout, time).forEach(({ flame }) => {
+    if (settings.life !== "day") drawMoths(context, flame, time + flame.x);
+    drawLight(
+      context,
+      lights.lamp[0],
+      flame.x,
+      flame.y,
+      settings.lamps * 0.24 * flicker
+    );
+  });
 }
 
 function drawOwlEyes(
@@ -311,6 +354,7 @@ function drawFrame(
   sheet: HTMLImageElement,
   tinted: { shadow: HTMLCanvasElement; glass: HTMLCanvasElement },
   lights: Lights,
+  words: Word[],
   seed: number,
   moment: Moment
 ) {
@@ -322,15 +366,20 @@ function drawFrame(
   if (settings.life === "day") drawFarBirds(context, layout, seed, time);
   if (settings.life === "evening") drawBats(context, layout, seed, time);
 
-  const { rhinoFrame, rhinoTop } = drawWorld(
+  const fireflies = prepareLight(scene, settings, lights, seed, moment);
+  drawBackground(scene, images, sheet, time);
+  drawGroundShadows(scene, settings, tinted.shadow, moment);
+  context.drawImage(applyLight(scene), 0, 0);
+  words.forEach(({ name, x, y }) => drawSprite(context, sheet, name, x, y));
+
+  const { rhinoFrame, rhinoTop } = drawForeground(
     scene,
     images,
     sheet,
-    tinted,
+    tinted.glass,
     seed,
     moment
   );
-  const fireflies = prepareLight(scene, settings, lights, seed, moment);
   context.drawImage(applyLight(scene), 0, 0);
   if (settings.life === "night") drawOwlEyes(context, scene, time);
   drawGlows(context, scene, sheet, images, lights, moment);
@@ -371,6 +420,8 @@ function drawFrame(
   );
 }
 
+type Word = { name: SpriteName; x: number; y: number };
+
 export type SceneSpots = {
   rhino: { x: number; y: number };
   human: { x: number; y: number };
@@ -380,6 +431,7 @@ export type SceneSpots = {
 type SceneOptions = {
   canvas: HTMLCanvasElement;
   sheet: HTMLImageElement;
+  title: HTMLElement;
   onSpotsChange: (spots: SceneSpots) => void;
 };
 
@@ -387,7 +439,12 @@ function readPixelSize(canvas: HTMLCanvasElement) {
   return parseFloat(getComputedStyle(canvas).getPropertyValue("--pixel"));
 }
 
-export function startScene({ canvas, sheet, onSpotsChange }: SceneOptions) {
+export function startScene({
+  canvas,
+  sheet,
+  title,
+  onSpotsChange
+}: SceneOptions) {
   const frame = canvas.parentElement;
   const context = canvas.getContext("2d");
   const seed = Math.floor(Math.random() * 1000);
@@ -401,6 +458,7 @@ export function startScene({ canvas, sheet, onSpotsChange }: SceneOptions) {
   const state = {
     scene: null as World,
     images: null as PeriodImages,
+    words: [] as Word[],
     period: "",
     periodChangedAt: -10,
     pettedAt: -10,
@@ -412,6 +470,22 @@ export function startScene({ canvas, sheet, onSpotsChange }: SceneOptions) {
   };
 
   const getTime = () => performance.now() / 1000 - startedAt;
+
+  // The name is laid out by CSS, then drawn here so the bird and house can pass in front.
+  function readWords() {
+    const bounds = canvas.getBoundingClientRect();
+    const pixel = readPixelSize(canvas);
+    return [...title.querySelectorAll<HTMLElement>("[data-sprite]")].map(
+      (word) => {
+        const { left, top } = word.getBoundingClientRect();
+        return {
+          name: word.dataset.sprite as SpriteName,
+          x: Math.round((left - bounds.left) / pixel),
+          y: Math.round((top - bounds.top) / pixel)
+        };
+      }
+    );
+  }
 
   function reportSpots() {
     const { layout } = state.scene;
@@ -438,9 +512,9 @@ export function startScene({ canvas, sheet, onSpotsChange }: SceneOptions) {
     const { period } = document.documentElement.dataset;
     if (period !== state.period) changePeriod(period);
 
-    const { scene, images, pettedAt, wavedAt, pointer } = state;
+    const { scene, images, words, pettedAt, wavedAt, pointer } = state;
     context.imageSmoothingEnabled = false;
-    drawFrame(context, scene, images, sheet, tinted, lights, seed, {
+    drawFrame(context, scene, images, sheet, tinted, lights, words, seed, {
       time,
       pettedAt,
       wavedAt,
@@ -466,6 +540,7 @@ export function startScene({ canvas, sheet, onSpotsChange }: SceneOptions) {
     canvas.height = height;
     canvas.style.width = `calc(${width} * var(--pixel))`;
     state.scene = createWorld(width, height, seed);
+    state.words = readWords();
     state.period = "";
     draw();
   }

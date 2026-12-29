@@ -141,7 +141,7 @@ export function drawMountains(
         Math.abs(Math.sin(position * 2.3 + 1)) * 11 +
         Math.abs(Math.sin(position * 7.1)) * 3;
       const height = Math.round((peaks + 16) * (1 - layer * 0.38));
-      context.fillRect(x, layout.horizon - height, 1, height + 2);
+      context.fillRect(x, layout.horizon - height, 1, height + 8);
     });
   });
 }

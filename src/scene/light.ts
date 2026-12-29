@@ -1,4 +1,5 @@
 import { createContext, getDither, paintPixels } from "@/scene/canvas-tools";
+import { getLanterns } from "@/scene/lamp";
 import type { SceneLayout } from "@/scene/layout";
 import type { PeriodSettings } from "@/scene/periods";
 
@@ -66,8 +67,7 @@ export function drawLightMap(
   settings: PeriodSettings,
   time: number
 ) {
-  const { fire, cabin, lamp } = layout;
-  const lampSwing = Math.sin(time * 1.4) * 1.5;
+  const { fire, cabin } = layout;
 
   context.fillStyle = `rgb(${settings.ambient.join(",")})`;
   context.fillRect(0, 0, layout.width, layout.height);
@@ -95,11 +95,13 @@ export function drawLightMap(
       settings.lamps * 0.62 * getFlicker(time * 0.4, index)
     )
   );
-  drawLight(
-    context,
-    lights.lamp[Math.floor(time * 6) % lights.lamp.length],
-    lamp.x + 12 + lampSwing,
-    lamp.y - 34,
-    settings.lamps * getFlicker(time * 0.7, 4)
+  getLanterns(layout, time).forEach(({ flame }, index) =>
+    drawLight(
+      context,
+      lights.lamp[Math.floor(time * 6 + index) % lights.lamp.length],
+      flame.x,
+      flame.y + 6,
+      settings.lamps * 0.75 * getFlicker(time * 0.7, index * 4)
+    )
   );
 }

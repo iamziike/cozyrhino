@@ -1,6 +1,6 @@
 import { drawSprite } from "@/scene/draw-sprite";
 import type { SceneLayout } from "@/scene/layout";
-import { clamp, randomAt, randomBetween } from "@/scene/random";
+import { randomAt, randomBetween } from "@/scene/random";
 import { getWind } from "@/scene/wind";
 
 const flameColors = [
@@ -23,7 +23,9 @@ export function isDrinking(time: number) {
 
 export function getRhinoFrame(time: number, pettedAt: number) {
   const breath = Math.floor(time * 4.5) % 6;
-  if (time - pettedAt < 1.6) return 6;
+  const petAge = time - pettedAt;
+  if (petAge < 0.92) return getJumpFrame(petAge);
+  if (petAge < 2) return 6;
 
   const moment = time % 19;
   if (moment < 10 && isBlinking(time, 1)) return 6;
@@ -50,31 +52,82 @@ export function getHumanFrame(time: number, wavedAt: number) {
   return Math.floor(time * 3.6) % 8;
 }
 
-export function getRhinoHop(time: number, pettedAt: number) {
-  const progress = (time - pettedAt) / 0.5;
-  if (progress > 1) return 0;
-  return Math.sin(clamp(progress, 0, 1) * Math.PI) * 9;
+const jumpStart = 0.16;
+const jumpLanding = 0.64;
+
+function getJumpFrame(age: number) {
+  if (age < jumpStart) return 16;
+  if (age < 0.27) return 17;
+  if (age < 0.44) return 18;
+  if (age < jumpLanding) return 19;
+  if (age < 0.78) return 20;
+  return 21;
 }
 
-export function drawRhinoTail(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  time: number
-) {
-  const swish = Math.max(0, Math.sin(time * 0.9)) * Math.sin(time * 5.2);
+export function getRhinoHop(time: number, pettedAt: number) {
+  const age = time - pettedAt;
+  const progress = (age - jumpStart) / (jumpLanding - jumpStart);
+  if (progress > 1) return 0;
+  return Math.max(0, progress * (1 - progress)) * 4 * 19;
+}
 
-  Array.from({ length: 17 }, (_, index) => index).forEach((index) => {
-    const curl = (index / 17) ** 1.5 * swish * 9;
-    const isTuft = index > 12;
-    context.fillStyle = isTuft ? "#3a2f45" : "#625f83";
+export function getTailFrame(time: number, pettedAt: number) {
+  const speed = time - pettedAt < 3 ? 17 : 5;
+  return Math.floor(time * speed) % 10;
+}
+
+export function drawLandingDust(
+  context: CanvasRenderingContext2D,
+  rhino: SceneLayout["rhino"],
+  age: number
+) {
+  const progress = (age - jumpLanding) / 0.55;
+  if (progress < 0) return;
+  if (progress > 1) return;
+
+  context.fillStyle = "#d8cfa4";
+  Array.from({ length: 16 }, (_, index) => index).forEach((index) => {
+    const side = index % 2 === 0 ? 1 : -1;
+    const reach = randomBetween(5, index, 26, 48);
+    const size = Math.round((1 - progress) * randomBetween(6, index, 2, 5));
+    context.globalAlpha = (1 - progress) * 0.75;
     context.fillRect(
-      Math.round(x - 32 - index * 0.16 - Math.sin(index * 0.2) * 3 - curl),
-      Math.round(y - 32 + index - Math.abs(curl) * 0.3),
-      isTuft ? 3 : 2,
-      1
+      Math.round(rhino.x + side * reach * (0.65 + progress * 0.5)),
+      Math.round(
+        rhino.y - Math.sin(progress * 2) * randomBetween(7, index, 1, 8)
+      ),
+      size,
+      size
     );
   });
+  context.globalAlpha = 1;
+}
+
+export function drawContactShadow(
+  context: CanvasRenderingContext2D,
+  { x, y }: { x: number; y: number },
+  radiusX: number,
+  radiusY: number
+) {
+  [1, 0.72].forEach((size) => {
+    const rows = Math.round(radiusY * size);
+    context.globalAlpha = 0.24;
+    context.fillStyle = "#12241f";
+    Array.from({ length: rows * 2 + 1 }, (_, row) => row - rows).forEach(
+      (row) => {
+        const halfWidth = Math.round(
+          radiusX * size * Math.sqrt(1 - (row / (rows + 0.5)) ** 2)
+        );
+        context.fillRect(
+          Math.round(x) - halfWidth,
+          Math.round(y) + row,
+          halfWidth * 2,
+          1
+        );
+      }
+    );
+  });
+  context.globalAlpha = 1;
 }
 
 export function drawHearts(
