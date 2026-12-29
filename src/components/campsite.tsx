@@ -13,7 +13,7 @@ export function Campsite() {
           <AtlasSprite name="wordRhino" />
         </h1>
         <a
-          href="#contact"
+          href={`mailto:${site.email}`}
           className="pointer-events-auto mt-3 pixel-button max-sm:px-5 max-sm:py-2 max-sm:text-xl sm:mt-6"
         >
           Say hello
