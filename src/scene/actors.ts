@@ -213,13 +213,13 @@ function getCamperRoute(layout: SceneLayout) {
 
 export function getCamperTimes(layout: SceneLayout) {
   const { length } = getCamperRoute(layout);
-  const runsAt = 1.15;
+  const runsAt = 0.55;
   const arrivesAt = runsAt + length / camperRunSpeed;
   const comesOutAt = 13.4;
   const isBackAt = comesOutAt + length / camperWalkSpeed;
   return {
-    standsUpAt: 0.35,
-    turnsAt: 0.9,
+    standsUpAt: 0.15,
+    turnsAt: 0.4,
     runsAt,
     arrivesAt,
     isInsideAt: arrivesAt + 0.55,
