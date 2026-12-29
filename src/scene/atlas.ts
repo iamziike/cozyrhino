@@ -1,8 +1,10 @@
-export const atlasSize = { width: 2912, height: 489 };
+export const atlasSize = { width: 3712, height: 489 };
 
 export const atlas = {
   rhino: { x: 0, y: 248, width: 132, height: 108, anchorX: 54, anchorY: 86 },
-  human: { x: 176, y: 357, width: 92, height: 90, anchorX: 50, anchorY: 72 },
+  humanRun: { x: 176, y: 357, width: 92, height: 90, anchorX: 50, anchorY: 72 },
+  log: { x: 729, y: 357, width: 92, height: 90, anchorX: 50, anchorY: 72 },
+  human: { x: 822, y: 357, width: 92, height: 90, anchorX: 50, anchorY: 72 },
   cabin: { x: 920, y: 0, width: 210, height: 186, anchorX: 106, anchorY: 170 },
   cabinLights: {
     x: 1131,
@@ -12,10 +14,10 @@ export const atlas = {
     anchorX: 106,
     anchorY: 170
   },
-  pit: { x: 2543, y: 357, width: 52, height: 30, anchorX: 26, anchorY: 18 },
-  lamp: { x: 1741, y: 357, width: 52, height: 72, anchorX: 26, anchorY: 66 },
-  tail: { x: 1989, y: 357, width: 34, height: 46, anchorX: 52, anchorY: 52 },
-  lantern: { x: 2596, y: 357, width: 30, height: 30, anchorX: 15, anchorY: 4 },
+  pit: { x: 3189, y: 357, width: 52, height: 30, anchorX: 26, anchorY: 18 },
+  lamp: { x: 2387, y: 357, width: 52, height: 72, anchorX: 26, anchorY: 66 },
+  tail: { x: 2635, y: 357, width: 34, height: 46, anchorX: 52, anchorY: 52 },
+  lantern: { x: 3242, y: 357, width: 30, height: 30, anchorX: 15, anchorY: 4 },
   lanternLight: {
     x: 0,
     y: 459,
@@ -35,12 +37,12 @@ export const atlas = {
   birdFly: { x: 860, y: 459, width: 32, height: 21, anchorX: 16, anchorY: 20 },
   cloud1: { x: 1592, y: 0, width: 222, height: 123, anchorX: 0, anchorY: 0 },
   cloud2: { x: 1438, y: 0, width: 153, height: 142, anchorX: 0, anchorY: 0 },
-  cloud3: { x: 1794, y: 357, width: 74, height: 50, anchorX: 0, anchorY: 0 },
+  cloud3: { x: 2440, y: 357, width: 74, height: 50, anchorX: 0, anchorY: 0 },
   cloud4: { x: 318, y: 0, width: 503, height: 203, anchorX: 0, anchorY: 0 },
   cloud5: { x: 0, y: 357, width: 175, height: 101, anchorX: 0, anchorY: 0 },
-  cloud6: { x: 2480, y: 357, width: 62, height: 41, anchorX: 0, anchorY: 0 },
-  wordCozy: { x: 1869, y: 357, width: 119, height: 50, anchorX: 0, anchorY: 0 },
-  wordRhino: { x: 2330, y: 357, width: 149, height: 44, anchorX: 0, anchorY: 0 }
+  cloud6: { x: 3126, y: 357, width: 62, height: 41, anchorX: 0, anchorY: 0 },
+  wordCozy: { x: 2515, y: 357, width: 119, height: 50, anchorX: 0, anchorY: 0 },
+  wordRhino: { x: 2976, y: 357, width: 149, height: 44, anchorX: 0, anchorY: 0 }
 };
 
 export type SpriteName = keyof typeof atlas;

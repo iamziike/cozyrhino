@@ -31,6 +31,10 @@ export function createLayout(width: number, height: number) {
     human,
     cabin,
     lamp,
+    // Behind the corner of the cabin, or in front of it when there is no room.
+    hideout: isNarrow
+      ? { x: cabin.x - 42, y: cabin.y + 16, peek: 0 }
+      : { x: cabin.x - 24, y: cabin.y - 14, peek: 48 },
     door: { x: cabin.x + 14, y: cabin.y + 3 },
     chimney: { x: cabin.x + 28, y: cabin.y - 160 },
     puddle: {

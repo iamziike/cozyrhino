@@ -105,6 +105,13 @@ export function Campsite() {
             height={68}
             onClick={() => sceneRef.current.greetHuman()}
           />
+          <SceneButton
+            label="Feed the fire"
+            spot={spots.fire}
+            width={46}
+            height={48}
+            onClick={() => sceneRef.current.feedFire()}
+          />
         </>
       )}
       <div className="pointer-events-none relative mt-3 text-center sm:mt-6">

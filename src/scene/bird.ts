@@ -1,28 +1,47 @@
 import type { SpriteName } from "@/scene/atlas";
 import type { SceneLayout, Spot } from "@/scene/layout";
-import { easeInOut, randomAt } from "@/scene/random";
+import { clamp, easeInOut, randomAt, randomBetween } from "@/scene/random";
 
-const restSeconds = 8;
-const flightSeconds = 3.1;
-const legSeconds = restSeconds + flightSeconds;
-const scareSeconds = 4.6;
+type Perch = "rhino" | "roof" | "hat" | "shore";
 
-type BirdPose = {
-  x: number;
-  y: number;
-  sprite: SpriteName;
-  frame: number;
-  isFlipped: boolean;
+export type Bird = {
+  perch: Perch;
+  from: Spot;
+  leftAt: number;
+  flightSeconds: number;
+  restUntil: number;
+  tripCount: number;
 };
 
-function getPerches(layout: SceneLayout) {
-  const { rhino, cabin, human, puddle } = layout;
-  const back = { x: rhino.x - 14, y: rhino.y - 44 };
-  const roof = { x: cabin.x - 42, y: cabin.y - 118 };
-  const hat = { x: human.x - 1, y: human.y - 65 };
-  const shore = { x: puddle.x + 27, y: puddle.y + 7 };
+const favouritePerches: Perch[] = [
+  "rhino",
+  "roof",
+  "rhino",
+  "shore",
+  "roof",
+  "hat"
+];
 
-  return [back, roof, back, shore, back, roof, hat];
+export function createBird(): Bird {
+  return {
+    perch: "rhino",
+    from: { x: 0, y: 0 },
+    leftAt: -100,
+    flightSeconds: 1,
+    restUntil: 7,
+    tripCount: 0
+  };
+}
+
+function getPerchSpot(layout: SceneLayout, perch: Perch): Spot {
+  const { rhino, cabin, human, puddle } = layout;
+  const spots = {
+    rhino: { x: rhino.x - 14, y: rhino.y - 44 },
+    roof: { x: cabin.x - 42, y: cabin.y - 118 },
+    hat: { x: human.x - 1, y: human.y - 65 },
+    shore: { x: puddle.x + 27, y: puddle.y + puddle.radiusY + 2 }
+  };
+  return spots[perch];
 }
 
 function getRestingFrame(mood: number, time: number) {
@@ -31,71 +50,67 @@ function getRestingFrame(mood: number, time: number) {
   return Math.floor(time * 6) % 9;
 }
 
-function getRestingPose(perch: Spot, time: number, turn: number): BirdPose {
-  const mood = randomAt(Math.floor(time / 1.7), turn);
-
-  return {
-    ...perch,
-    sprite: mood > 0.6 ? "birdPeck" : "birdIdle",
-    frame: getRestingFrame(mood, time),
-    isFlipped: randomAt(Math.floor(time / 4.3), turn + 5) > 0.6
-  };
+function getFlightFrame(progress: number, time: number, isGliding: boolean) {
+  if (progress < 0.08) return Math.floor((progress / 0.08) * 4);
+  if (progress > 0.93) return 3 - Math.floor(((progress - 0.93) / 0.071) * 4);
+  return isGliding ? 6 : 5 + (Math.floor(time * 15) % 4);
 }
 
-function getFlyingPose(
-  from: Spot,
-  to: Spot,
-  progress: number,
-  lift: number,
-  time: number
-): BirdPose {
-  const eased = easeInOut(progress);
-  const arc = Math.sin(progress * Math.PI) * lift;
-  const isGliding = progress > 0.6 && progress < 0.8;
-  const flap = 5 + (Math.floor(time * 15) % 4);
+export function getBirdPose(layout: SceneLayout, bird: Bird, time: number) {
+  const { perch, from, leftAt, flightSeconds, tripCount } = bird;
+  const to = getPerchSpot(layout, perch);
+  const progress = (time - leftAt) / flightSeconds;
 
+  if (progress >= 1) {
+    const mood = randomAt(Math.floor(time / 1.7), tripCount);
+    return {
+      ...to,
+      sprite: (mood > 0.6 ? "birdPeck" : "birdIdle") as SpriteName,
+      frame: getRestingFrame(mood, time),
+      isFlipped: randomAt(Math.floor(time / 4.3), tripCount + 5) > 0.6
+    };
+  }
+
+  const eased = easeInOut(progress);
+  const isGliding = progress > 0.6 && progress < 0.8;
+  const arc = Math.sin(progress * Math.PI) * 14 * flightSeconds;
+  const flutter = Math.sin(time * 15) * (isGliding ? 0.3 : 1.4);
   return {
     x: from.x + (to.x - from.x) * eased,
-    y:
-      from.y +
-      (to.y - from.y) * eased -
-      arc +
-      Math.sin(time * 15) * (isGliding ? 0.3 : 1.4),
-    sprite: "birdFly",
-    frame: getFlightFrame(progress, flap, isGliding),
+    y: from.y + (to.y - from.y) * eased - arc + flutter,
+    sprite: "birdFly" as SpriteName,
+    frame: getFlightFrame(progress, time, isGliding),
     isFlipped: to.x < from.x
   };
 }
 
-function getFlightFrame(progress: number, flap: number, isGliding: boolean) {
-  if (progress < 0.08) return Math.floor((progress / 0.08) * 4);
-  if (progress > 0.93) return 3 - Math.floor(((progress - 0.93) / 0.071) * 4);
-  return isGliding ? 6 : flap;
+// Takes off from wherever the bird is now, even halfway through another flight.
+export function sendBird(
+  layout: SceneLayout,
+  bird: Bird,
+  time: number,
+  perch: Perch,
+  restSeconds: number
+): Bird {
+  const { x, y } = getBirdPose(layout, bird, time);
+  const to = getPerchSpot(layout, perch);
+  const flightSeconds = clamp(Math.hypot(to.x - x, to.y - y) / 85, 1.1, 3.2);
+
+  return {
+    perch,
+    from: { x, y },
+    leftAt: time,
+    flightSeconds,
+    restUntil: time + flightSeconds + restSeconds,
+    tripCount: bird.tripCount + 1
+  };
 }
 
-export function getBirdPose(
-  layout: SceneLayout,
-  time: number,
-  scaredAt: number
-): BirdPose {
-  const perches = getPerches(layout);
-  const turn = Math.floor(time / legSeconds);
-  const moment = time % legSeconds;
-  const perch = perches[turn % perches.length];
-  const nextPerch = perches[(turn + 1) % perches.length];
-  const scare = (time - scaredAt) / scareSeconds;
+export function moveBird(layout: SceneLayout, bird: Bird, time: number) {
+  if (time < bird.restUntil) return bird;
 
-  if (moment > restSeconds) {
-    const progress = (moment - restSeconds) / flightSeconds;
-    return getFlyingPose(perch, nextPerch, progress, 46, time);
-  }
-  if (scare < 0.5) {
-    const above = { x: perch.x + 95, y: perch.y - 60 };
-    return getFlyingPose(perch, above, scare * 2, 24, time);
-  }
-  if (scare < 1) {
-    const above = { x: perch.x + 95, y: perch.y - 60 };
-    return getFlyingPose(above, perch, scare * 2 - 1, 30, time);
-  }
-  return getRestingPose(perch, time, turn);
+  const choices = favouritePerches.filter((perch) => perch !== bird.perch);
+  const choice = Math.floor(randomAt(time, bird.tripCount) * choices.length);
+  const restSeconds = randomBetween(time, 3, 5, 11);
+  return sendBird(layout, bird, time, choices[choice], restSeconds);
 }

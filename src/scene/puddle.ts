@@ -1,6 +1,7 @@
 import { getPuddleHalfWidth, type SceneLayout } from "@/scene/layout";
 import type { PeriodSettings } from "@/scene/periods";
 import { randomAt } from "@/scene/random";
+import type { getRhinoPose } from "@/scene/actors";
 import { atlas } from "@/scene/atlas";
 
 const skyStretch = 5;
@@ -54,11 +55,10 @@ export function drawPuddle(
   images: { sheet: CanvasImageSource; sky: HTMLCanvasElement },
   layout: SceneLayout,
   settings: PeriodSettings,
-  rhinoFrame: number,
-  isRhinoDrinking: boolean,
+  rhino: ReturnType<typeof getRhinoPose>,
   time: number
 ) {
-  const { puddle, rhino, horizon } = layout;
+  const { puddle, horizon } = layout;
   const sprite = atlas.rhino;
   const top = puddle.y - puddle.radiusY;
   const rows = Array.from({ length: puddle.radiusY * 2 }, (_, index) => {
@@ -90,10 +90,11 @@ export function drawPuddle(
   );
 
   context.globalCompositeOperation = "source-atop";
-  rows.forEach(({ y, sway }) =>
+  const reflectedRows = rhino.isHome ? rows : [];
+  reflectedRows.forEach(({ y, sway }) =>
     context.drawImage(
       images.sheet,
-      sprite.x + rhinoFrame * sprite.width,
+      sprite.x + rhino.frame * sprite.width,
       sprite.y + Math.round(sprite.anchorY - (y - rhino.y) * rhinoStretch),
       sprite.width,
       1,
@@ -112,7 +113,7 @@ export function drawPuddle(
   context.globalAlpha = 1;
   drawFireStreaks(context, layout, settings.fire, time);
 
-  const drops = isRhinoDrinking
+  const drops = rhino.isDrinking
     ? [0, 0.5].map((delay) => ({
         x: puddle.x - 14,
         y: puddle.y - 1,
