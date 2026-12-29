@@ -28,7 +28,7 @@ export function createBird(): Bird {
     from: { x: 0, y: 0 },
     leftAt: -100,
     flightSeconds: 1,
-    restUntil: 9,
+    restUntil: 35,
     tripCount: 0
   };
 }
@@ -45,7 +45,7 @@ function getPerchSpot(layout: SceneLayout, perch: Perch): Spot {
 }
 
 function getRestingFrame(mood: number, time: number) {
-  if (mood > 0.6) return Math.floor(time * 9) % 8;
+  if (mood > 0.75) return Math.floor(time * 9) % 8;
   if (mood > 0.25) return 0;
   return Math.floor(time * 6) % 9;
 }
@@ -62,12 +62,12 @@ export function getBirdPose(layout: SceneLayout, bird: Bird, time: number) {
   const progress = (time - leftAt) / flightSeconds;
 
   if (progress >= 1) {
-    const mood = randomAt(Math.floor(time / 2.4), tripCount);
+    const mood = randomAt(Math.floor(time / 5), tripCount);
     return {
       ...to,
-      sprite: (mood > 0.6 ? "birdPeck" : "birdIdle") as SpriteName,
+      sprite: (mood > 0.75 ? "birdPeck" : "birdIdle") as SpriteName,
       frame: getRestingFrame(mood, time),
-      isFlipped: randomAt(Math.floor(time / 6), tripCount + 5) > 0.6
+      isFlipped: randomAt(Math.floor(time / 20), tripCount + 5) > 0.6
     };
   }
 
@@ -111,6 +111,6 @@ export function moveBird(layout: SceneLayout, bird: Bird, time: number) {
 
   const choices = favouritePerches.filter((perch) => perch !== bird.perch);
   const choice = Math.floor(randomAt(time, bird.tripCount) * choices.length);
-  const restSeconds = randomBetween(time, 3, 9, 22);
+  const restSeconds = randomBetween(time, 3, 45, 100);
   return sendBird(layout, bird, time, choices[choice], restSeconds);
 }

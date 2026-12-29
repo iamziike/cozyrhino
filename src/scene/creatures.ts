@@ -50,8 +50,8 @@ export function drawBats(
   seed: number,
   time: number
 ) {
-  Array.from({ length: 9 }, (_, index) => index).forEach((index) => {
-    const pace = randomBetween(seed, index + 70, 0.35, 0.75);
+  Array.from({ length: 2 }, (_, index) => index).forEach((index) => {
+    const pace = randomBetween(seed, index + 70, 0.2, 0.3);
     const phase = randomAt(seed, index + 80) * 20;
     const moment = time * pace + phase;
     const x =
@@ -60,7 +60,7 @@ export function drawBats(
     const y =
       layout.horizon *
       (0.5 + 0.26 * Math.sin(moment * 1.7) + 0.09 * Math.sin(moment * 5.3));
-    const frame = [0, 1, 2, 1][Math.floor(time * 13 + index) % 4];
+    const frame = [0, 1, 2, 1][Math.floor(time * 9 + index) % 4];
     drawRows(context, batFrames[frame], { b: "#17122b" }, x, y);
   });
 }

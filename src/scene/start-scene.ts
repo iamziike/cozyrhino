@@ -803,12 +803,12 @@ export function startScene({
     petRhino() {
       if (isEveryoneHiding()) return;
       state.pettedAt = getTime();
-      if (state.bird.perch === "rhino") sendBirdToRoof(10);
+      if (state.bird.perch === "rhino") sendBirdToRoof(40);
     },
     greetHuman() {
       if (isEveryoneHiding()) return;
       state.wavedAt = getTime();
-      if (state.bird.perch === "hat") sendBirdToRoof(10);
+      if (state.bird.perch === "hat") sendBirdToRoof(40);
     },
     feedFire() {
       if (isEveryoneHiding()) return false;
