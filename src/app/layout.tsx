@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, Jersey_10 } from "next/font/google";
+import { Caprasimo, Figtree } from "next/font/google";
 import type { ReactNode } from "react";
 import { site } from "@/constants/site";
 import "./globals.css";
 
-const bodyFont = Atkinson_Hyperlegible_Next({
+const bodyFont = Figtree({
   subsets: ["latin"],
-  variable: "--font-atkinson"
+  variable: "--font-figtree"
 });
 
-const pixelFont = Jersey_10({
+const displayFont = Caprasimo({
   subsets: ["latin"],
   weight: "400",
-  variable: "--font-jersey"
+  variable: "--font-caprasimo"
 });
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${bodyFont.variable} ${pixelFont.variable}`}>
+    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body className="bg-earth font-body">{children}</body>
     </html>
   );

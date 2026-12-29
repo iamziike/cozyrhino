@@ -27,7 +27,7 @@ export function NightSky() {
       <PixelArt rows={moon} className="absolute top-[7%] right-[8%]" />
       <PixelArt
         rows={cloud}
-        className="absolute top-[20%] right-[12%] hidden animate-drift opacity-70 sm:block"
+        className="absolute top-[38%] right-[6%] hidden animate-drift opacity-70 sm:block"
       />
       <PixelArt
         rows={cloud}

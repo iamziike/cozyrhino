@@ -7,7 +7,7 @@ export function PineForest() {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-x-0 bottom-0 flex items-end justify-center brightness-[0.45]"
+      className="absolute inset-x-0 bottom-0 flex items-end justify-center [&_path]:fill-[#6a3763]"
     >
       {treePairs.map((index) => (
         <div key={index} className="flex shrink-0 items-end">

@@ -14,22 +14,19 @@ export function Room({ id, title, wallClassName, children }: RoomProps) {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`relative text-ink pixel-frame ${wallClassName}`}
+      className={`relative overflow-hidden rounded-[2rem] text-ink ${wallClassName}`}
     >
       <PixelArt
         rows={lantern}
         className="absolute top-0 right-[calc(8*var(--pixel))]"
       />
       <div className="px-6 pt-10 sm:px-12 sm:pt-14">
-        <h2
-          id={`${id}-title`}
-          className="font-pixel text-5xl leading-none sm:text-6xl"
-        >
+        <h2 id={`${id}-title`} className="font-display text-4xl sm:text-6xl">
           {title}
         </h2>
         {children}
       </div>
-      <div className="h-[calc(5*var(--pixel))] border-t-(length:--pixel) border-ink bg-bark" />
+      <div className="h-[calc(4*var(--pixel))] bg-bark" />
     </section>
   );
 }

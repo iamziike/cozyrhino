@@ -4,13 +4,13 @@ import { site } from "@/constants/site";
 
 export function ContactRoom() {
   return (
-    <Room id="contact" title="Say hello" wallClassName="bg-moss">
+    <Room id="contact" title="Say hello" wallClassName="bg-peach">
       <div className="group mt-4 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div className="sm:pb-12">
           <p className="max-w-sm text-lg">
             Found a bug, have an idea, or want to work together? Write to me.
           </p>
-          <a href={`mailto:${site.email}`} className="mt-8 pixel-button">
+          <a href={`mailto:${site.email}`} className="mt-8 button">
             {site.email}
           </a>
           <p className="mt-6">

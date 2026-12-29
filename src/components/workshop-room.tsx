@@ -17,12 +17,12 @@ const crafts = [
 
 export function WorkshopRoom() {
   return (
-    <Room id="workshop" title="The workshop" wallClassName="bg-honey">
+    <Room id="workshop" title="The workshop" wallClassName="bg-cream">
       <ul className="mt-8 grid gap-12 sm:grid-cols-2">
         {crafts.map(({ name, description, picture }) => (
           <li key={name} className="flex flex-col justify-between gap-8">
             <div>
-              <h3 className="font-pixel text-4xl leading-none">{name}</h3>
+              <h3 className="font-display text-3xl">{name}</h3>
               <p className="mt-2 max-w-xs text-lg text-balance">
                 {description}
               </p>

@@ -10,16 +10,16 @@ import { grass, smallPine, tallPine } from "@/sprites/campsite";
 
 export function Campsite() {
   return (
-    <section className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-night-sky">
+    <section className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-sunset">
       <NightSky />
-      <div className="relative mx-auto w-full max-w-6xl px-6 pt-[14svh] pb-10 text-cream">
-        <h1 className="font-pixel text-7xl leading-[0.85] sm:text-8xl lg:text-9xl">
+      <div className="relative mx-auto w-full max-w-6xl px-6 pt-[11svh] pb-10 text-cream sm:px-10">
+        <h1 className="font-display text-[clamp(3.75rem,11vw,9.5rem)] leading-[0.95]">
           {site.name}
         </h1>
-        <p className="mt-5 max-w-sm text-lg text-balance sm:text-xl">
+        <p className="mt-5 max-w-sm text-xl text-balance sm:mt-8 sm:text-2xl">
           {site.description}
         </p>
-        <a href="#contact" className="mt-8 pixel-button">
+        <a href="#contact" className="mt-8 button">
           Say hello
         </a>
       </div>

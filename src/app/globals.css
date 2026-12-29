@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-body: var(--font-atkinson), sans-serif;
-  --font-pixel: var(--font-jersey), monospace;
+  --font-body: var(--font-figtree), sans-serif;
+  --font-display: var(--font-caprasimo), serif;
 
-  --color-ink: #2b2438;
-  --color-cream: #f6e7c8;
-  --color-earth: #4a2f2a;
-  --color-bark: #8a5638;
-  --color-honey: #eebf78;
-  --color-moss: #b4c79a;
-  --color-berry: #a93238;
+  --color-ink: #2a1f3d;
+  --color-cream: #fff1dc;
+  --color-earth: #2f2140;
+  --color-bark: #87503f;
+  --color-peach: #f9c9a6;
+  --color-scarf: #c23a37;
+  --color-scarf-dark: #a32d30;
 
   --ease-pixel: steps(4, end);
 
@@ -144,13 +144,20 @@
     }
   }
 
+  @media (width >= 80rem) {
+    :root {
+      --pixel: 6px;
+    }
+  }
+
   html {
     scroll-behavior: smooth;
+    scrollbar-width: none;
   }
 
   :focus-visible {
-    outline: var(--pixel) solid var(--color-cream);
-    outline-offset: var(--pixel);
+    outline: 3px solid var(--color-cream);
+    outline-offset: 3px;
   }
 
   .text-ink :focus-visible {
@@ -158,26 +165,25 @@
   }
 }
 
-@utility bg-night-sky {
+@utility bg-sunset {
   background-image: linear-gradient(
-    #14283f 0 22%,
-    #1a3550 22% 42%,
-    #234a62 42% 60%,
-    #346476 60% 76%,
-    #5b8a88 76%
+    #2a2350 0 14%,
+    #3b2b60 14% 28%,
+    #57356f 28% 41%,
+    #7d4278 41% 53%,
+    #a85478 53% 64%,
+    #d07173 64% 74%,
+    #ec976f 74% 84%,
+    #fbc07c 84%
   );
 }
 
-@utility pixel-frame {
-  box-shadow:
-    0 var(--pixel) var(--color-ink),
-    0 calc(-1 * var(--pixel)) var(--color-ink),
-    var(--pixel) 0 var(--color-ink),
-    calc(-1 * var(--pixel)) 0 var(--color-ink);
+@utility bg-firelight {
+  background-image: radial-gradient(#ffcf6b99, #f28a3040 45%, transparent 70%);
 }
 
-@utility pixel-button {
-  @apply inline-block bg-berry px-5 py-3 text-lg font-bold text-cream pixel-frame hover:bg-[#8c2430] active:translate-y-1;
+@utility button {
+  @apply inline-block rounded-full bg-scarf px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-scarf-dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

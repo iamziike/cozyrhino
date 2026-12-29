@@ -1,5 +1,5 @@
 export const palette = {
-  o: "#2b2438",
+  o: "#2a1f3d",
   g: "#9a9bb5",
   h: "#bcbdd2",
   d: "#74748f",
@@ -12,15 +12,15 @@ export const palette = {
   y: "#f2b636",
   Y: "#c98a22",
   t: "#5b4a3f",
-  k: "#5a3730",
-  b: "#8a5638",
-  B: "#b0754a",
+  k: "#4a2c3a",
+  b: "#87503f",
+  B: "#b87650",
   l: "#ffcf6b",
   L: "#fff0b8",
   f: "#f28a30",
-  e: "#1f4d46",
-  G: "#2f6b57",
-  E: "#5a9a6b",
+  e: "#1c3546",
+  G: "#28525c",
+  E: "#43807a",
   s: "#3fa7a0",
   S: "#1f5a66"
 };
