@@ -24,7 +24,7 @@ const houseRules = {
 };
 
 const eslintConfig = [
-  { ignores: [".next/**", "next-env.d.ts"] },
+  { ignores: [".next/**", ".claude/**", "next-env.d.ts"] },
   ...tseslint.configs.recommended,
   {
     plugins: { "react-hooks": reactHooks },

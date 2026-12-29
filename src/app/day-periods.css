@@ -1,156 +1,48 @@
 :root,
 [data-period="sunset"] {
-  --sky-1: #2a2350;
-  --sky-2: #3b2b60;
-  --sky-3: #57356f;
-  --sky-4: #7d4278;
-  --sky-5: #a85478;
-  --sky-6: #d07173;
-  --sky-7: #ec976f;
-  --sky-8: #fbc07c;
-  --sky-text: #fff1dc;
-  --mountains: #7d4a78;
-  --daylight: sepia(0.4) saturate(1.25) hue-rotate(-14deg) brightness(0.82);
-  --beside-fire: sepia(0.2) brightness(0.95);
-  --orb-right: 46%;
-  --orb-bottom: calc(47 * var(--pixel));
-  --sun: 1;
-  --moon: 0;
-  --stars: 0.4;
-  --birds: 1;
-  --bats: 0;
-  --butterflies: 0;
-  --night-life: 0;
+  --sky: linear-gradient(#2b2458, #96457c 35%, #ffcb75 70%);
+  --wall: #e8a988;
+  --wall-line: #d99478;
+  --wall-text: #2a1f3d;
   --lamps: 1;
-  --firelight: 0.8;
 }
 
 [data-period="sunrise"] {
-  --sky-1: #3b3a78;
-  --sky-2: #55498c;
-  --sky-3: #75569a;
-  --sky-4: #9d6a9f;
-  --sky-5: #c98399;
-  --sky-6: #eba28f;
-  --sky-7: #f9c391;
-  --sky-8: #fee2ac;
-  --sky-text: #fff1dc;
-  --mountains: #8d76a8;
-  --daylight: sepia(0.25) brightness(0.92) saturate(1.1);
-  --beside-fire: sepia(0.15) brightness(0.96);
-  --orb-right: 60%;
-  --orb-bottom: calc(48 * var(--pixel));
-  --sun: 1;
-  --moon: 0;
-  --stars: 0.25;
-  --birds: 1;
-  --bats: 0;
-  --butterflies: 0;
-  --night-life: 0;
-  --lamps: 1;
-  --firelight: 0.6;
+  --sky: linear-gradient(#3f4a86, #a077a6 35%, #ffd59a 70%);
+  --wall: #efb899;
+  --wall-line: #e0a389;
+  --wall-text: #2a1f3d;
+  --lamps: 0.6;
 }
 
 [data-period="morning"] {
-  --sky-1: #6db9e8;
-  --sky-2: #7dc3ec;
-  --sky-3: #90cdf0;
-  --sky-4: #a5d8f3;
-  --sky-5: #bbe2f5;
-  --sky-6: #d0ebf6;
-  --sky-7: #e2f2f4;
-  --sky-8: #f1f7ec;
-  --sky-text: #2a1f3d;
-  --mountains: #a4bfd9;
-  --daylight: none;
-  --beside-fire: none;
-  --orb-right: 10%;
-  --orb-bottom: 62%;
-  --sun: 1;
-  --moon: 0;
-  --stars: 0;
-  --birds: 1;
-  --bats: 0;
-  --butterflies: 1;
-  --night-life: 0;
+  --sky: linear-gradient(#4d9fdc, #8dc9ee 35%, #eaf6ee 70%);
+  --wall: #f9c9a6;
+  --wall-line: #efb892;
+  --wall-text: #2a1f3d;
   --lamps: 0;
-  --firelight: 0.25;
 }
 
 [data-period="afternoon"] {
-  --sky-1: #4a9fe0;
-  --sky-2: #5aabe5;
-  --sky-3: #6cb7ea;
-  --sky-4: #81c3ee;
-  --sky-5: #98cff1;
-  --sky-6: #b0daf3;
-  --sky-7: #c8e5f4;
-  --sky-8: #deeff2;
-  --sky-text: #2a1f3d;
-  --mountains: #8fb0d3;
-  --daylight: saturate(1.12) brightness(1.03);
-  --beside-fire: none;
-  --orb-right: 7%;
-  --orb-bottom: 80%;
-  --sun: 1;
-  --moon: 0;
-  --stars: 0;
-  --birds: 1;
-  --bats: 0;
-  --butterflies: 1;
-  --night-life: 0;
+  --sky: linear-gradient(#2f86d1, #69b0e6 35%, #d8edf0 70%);
+  --wall: #f9c9a6;
+  --wall-line: #efb892;
+  --wall-text: #2a1f3d;
   --lamps: 0;
-  --firelight: 0.25;
 }
 
 [data-period="evening"] {
-  --sky-1: #171a42;
-  --sky-2: #222352;
-  --sky-3: #322d63;
-  --sky-4: #483971;
-  --sky-5: #63467b;
-  --sky-6: #805180;
-  --sky-7: #9e617e;
-  --sky-8: #bd7a7c;
-  --sky-text: #fff1dc;
-  --mountains: #3d3464;
-  --daylight: brightness(0.55) saturate(0.85);
-  --beside-fire: brightness(0.82);
-  --orb-right: 9%;
-  --orb-bottom: 62%;
-  --sun: 0;
-  --moon: 1;
-  --stars: 0.8;
-  --birds: 0;
-  --bats: 1;
-  --butterflies: 0;
-  --night-life: 0.6;
+  --sky: linear-gradient(#14163c, #443066 35%, #d98079 70%);
+  --wall: #6b4056;
+  --wall-line: #5d364e;
+  --wall-text: #fff1dc;
   --lamps: 1;
-  --firelight: 1;
 }
 
 [data-period="night"] {
-  --sky-1: #0b1028;
-  --sky-2: #0f1635;
-  --sky-3: #141f43;
-  --sky-4: #1a2951;
-  --sky-5: #21345f;
-  --sky-6: #29406c;
-  --sky-7: #324c78;
-  --sky-8: #3d5a84;
-  --sky-text: #fff1dc;
-  --mountains: #1c2a50;
-  --daylight: brightness(0.42) saturate(0.65);
-  --beside-fire: brightness(0.74);
-  --orb-right: 8%;
-  --orb-bottom: 80%;
-  --sun: 0;
-  --moon: 1;
-  --stars: 1;
-  --birds: 0;
-  --bats: 0;
-  --butterflies: 0;
-  --night-life: 1;
+  --sky: linear-gradient(#070b22, #142148 35%, #41618c 70%);
+  --wall: #453150;
+  --wall-line: #3a2947;
+  --wall-text: #fff1dc;
   --lamps: 1;
-  --firelight: 1;
 }

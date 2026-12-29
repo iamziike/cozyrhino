@@ -1,26 +1,21 @@
-import { Breeze } from "@/components/breeze";
-import { Landscape } from "@/components/landscape";
-import { PixelArt } from "@/components/pixel-art";
-import { Sky } from "@/components/sky";
+import { AtlasSprite } from "@/components/atlas-sprite";
+import { CampScene } from "@/components/camp-scene";
 import { site } from "@/constants/site";
-import { wordCozy, wordRhino } from "@/sprites/lettering";
 
 export function Campsite() {
   return (
-    <section className="relative isolate min-h-svh overflow-hidden bg-sky pixel-pb-96 md:pixel-pb-46">
-      <Sky />
-      <Landscape />
-      <Breeze />
-      <div className="pointer-events-none relative mx-auto max-w-6xl px-6 pt-[9svh] sm:px-10">
-        <h1 className="flex flex-wrap items-start pixel-gap-6 gap-y-0">
+    <section className="relative h-svh min-h-120 overflow-hidden bg-(image:--sky)">
+      <CampScene />
+      <div className="pointer-events-none relative flex flex-col items-center px-4 pt-[4svh] sm:pt-[7svh]">
+        <h1 className="flex flex-wrap items-start justify-center gap-x-[calc(6*var(--pixel))]">
           <span className="sr-only">{site.name}</span>
-          <PixelArt rows={wordCozy} />
-          <PixelArt rows={wordRhino} />
+          <AtlasSprite name="wordCozy" />
+          <AtlasSprite name="wordRhino" />
         </h1>
-        <p className="mt-4 max-w-sm text-2xl font-medium text-balance text-(--sky-text)">
-          {site.description}
-        </p>
-        <a href="#contact" className="pointer-events-auto mt-6 pixel-button">
+        <a
+          href="#contact"
+          className="pointer-events-auto mt-3 pixel-button max-sm:px-5 max-sm:py-2 max-sm:text-xl sm:mt-6"
+        >
           Say hello
         </a>
       </div>

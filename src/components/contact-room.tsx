@@ -1,13 +1,21 @@
+import { Lantern } from "@/components/lantern";
 import { Mailbox } from "@/components/mailbox";
-import { Room } from "@/components/room";
 import { site } from "@/constants/site";
 
 export function ContactRoom() {
   return (
-    <Room id="contact" title="Say hello" wallClassName="bg-peach">
-      <div className="group mt-4 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-        <div className="sm:pb-12">
-          <p className="max-w-sm text-2xl">
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className="group relative overflow-hidden text-(--wall-text) pixel-corners bg-wall"
+    >
+      <Lantern />
+      <div className="relative flex flex-col justify-between gap-8 px-6 pt-10 sm:flex-row sm:items-end sm:px-12 sm:pt-14">
+        <div className="sm:pb-14">
+          <h2 id="contact-title" className="text-5xl sm:text-7xl">
+            Say hello
+          </h2>
+          <p className="mt-4 max-w-sm text-2xl max-sm:pr-20">
             Found a bug, have an idea, or want to work together? Write to me.
           </p>
           <a href={`mailto:${site.email}`} className="mt-8 pixel-button">
@@ -24,6 +32,7 @@ export function ContactRoom() {
         </div>
         <Mailbox />
       </div>
-    </Room>
+      <div className="relative h-[calc(8*var(--pixel))] bg-bark" />
+    </section>
   );
 }

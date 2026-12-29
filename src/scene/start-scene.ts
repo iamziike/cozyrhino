@@ -1,0 +1,526 @@
+import { atlasSize } from "@/scene/atlas";
+import { getBirdPose } from "@/scene/bird";
+import {
+  drawFlames,
+  drawHearts,
+  drawRhinoTail,
+  drawShadow,
+  getHumanFrame,
+  getRhinoFrame,
+  getRhinoHop,
+  isDrinking
+} from "@/scene/camp";
+import {
+  createContext,
+  getDither,
+  paintPixels,
+  tintImage
+} from "@/scene/canvas-tools";
+import {
+  drawBats,
+  drawButterflies,
+  drawFarBirds,
+  drawLeaves,
+  drawMoths,
+  drawSmoke,
+  getFireflies
+} from "@/scene/creatures";
+import { drawSprite } from "@/scene/draw-sprite";
+import { createForest, drawMountains, drawTree } from "@/scene/forest";
+import { createLayout, type SceneLayout } from "@/scene/layout";
+import {
+  createLights,
+  drawLight,
+  drawLightMap,
+  getFlicker,
+  type Lights
+} from "@/scene/light";
+import {
+  createBlades,
+  createFlowers,
+  createMeadow,
+  drawBlades,
+  drawFlowers
+} from "@/scene/meadow";
+import { periodSettings } from "@/scene/periods";
+import { drawPuddle } from "@/scene/puddle";
+import { createClouds, createSky, drawSky, getOrbSpot } from "@/scene/sky";
+
+const framesPerSecond = 30;
+const fadeSeconds = 1.4;
+
+function createMist(layout: SceneLayout) {
+  const context = createContext(layout.width, 40);
+  paintPixels(context, (x, y) => {
+    const angle = (x / layout.width) * Math.PI * 2;
+    const thickness =
+      Math.sin((y / 40) * Math.PI) *
+      (0.5 + 0.3 * Math.sin(angle * 3 + y * 0.2) + 0.2 * Math.sin(angle * 7));
+    return thickness > getDither(x, y) + 0.1 ? [255, 255, 255] : null;
+  });
+  return context.canvas;
+}
+
+function createWorld(width: number, height: number, seed: number) {
+  const layout = createLayout(width, height);
+  const blades = createBlades(layout, seed);
+  const flowers = createFlowers(layout, seed);
+  const isBehindCabin = ({ y }) => y <= layout.cabin.y + 10;
+  const isInFront = ({ y }) => y > Math.max(layout.fire.y, layout.rhino.y);
+  const isBetween = (plant: { y: number }) =>
+    !isBehindCabin(plant) && !isInFront(plant);
+
+  return {
+    layout,
+    forest: createForest(layout, seed),
+    meadow: createMeadow(layout, seed),
+    mist: createMist(layout),
+    farBlades: blades.filter(isBehindCabin),
+    middleBlades: blades.filter(isBetween),
+    frontBlades: blades.filter(isInFront),
+    farFlowers: flowers.filter(isBehindCabin),
+    middleFlowers: flowers.filter(isBetween),
+    frontFlowers: flowers.filter(isInFront),
+    world: createContext(width, height),
+    lit: createContext(width, height),
+    lightMap: createContext(width, height),
+    puddle: createContext(width, height),
+    lastPeriodFrame: createContext(width, height)
+  };
+}
+
+type World = ReturnType<typeof createWorld>;
+
+function createPeriodImages(
+  sheet: HTMLImageElement,
+  layout: SceneLayout,
+  period: string
+) {
+  const settings = periodSettings[period];
+  const tint = (color: string, strength: number) =>
+    tintImage(sheet, atlasSize.width, atlasSize.height, color, strength);
+
+  return {
+    settings,
+    sky: createSky(layout, settings),
+    clouds: createClouds(sheet, settings),
+    farPines: tint(settings.haze, 0.68),
+    middlePines: tint(settings.haze, 0.3),
+    mountains: [
+      `color-mix(in srgb, ${settings.haze} 62%, ${settings.sky[3]})`,
+      `color-mix(in srgb, ${settings.haze} 82%, #1d3550)`
+    ]
+  };
+}
+
+type PeriodImages = ReturnType<typeof createPeriodImages>;
+
+type Moment = {
+  time: number;
+  pettedAt: number;
+  wavedAt: number;
+  pointer: { x: number; y: number } | null;
+};
+
+function drawWorld(
+  scene: World,
+  images: PeriodImages,
+  sheet: HTMLImageElement,
+  tinted: { shadow: HTMLCanvasElement; glass: HTMLCanvasElement },
+  seed: number,
+  { time, pettedAt, wavedAt }: Moment
+) {
+  const { layout, forest } = scene;
+  const { settings } = images;
+  const { world } = scene;
+  const { rhino, human, fire, cabin, lamp } = layout;
+  const rhinoFrame = getRhinoFrame(time, pettedAt);
+  const humanFrame = getHumanFrame(time, wavedAt);
+  const rhinoTop = rhino.y - getRhinoHop(time, pettedAt);
+  const fireShadow = {
+    length: 0.16,
+    strength: settings.shadow.strength > 0 ? 0 : 0.34 * getFlicker(time, 2)
+  };
+
+  world.clearRect(0, 0, layout.width, layout.height);
+  drawMountains(world, layout, images.mountains);
+  forest.far.forEach((tree) => drawTree(world, images.farPines, tree, time));
+  forest.middle.forEach((tree) =>
+    drawTree(world, images.middlePines, tree, time)
+  );
+  world.drawImage(scene.meadow, 0, 0);
+
+  const mistX = Math.round(time * 5) % layout.width;
+  world.globalAlpha = settings.mist * 0.55;
+  world.drawImage(scene.mist, mistX, layout.horizon - 26);
+  world.drawImage(scene.mist, mistX - layout.width, layout.horizon - 26);
+  world.globalAlpha = 1;
+
+  drawBlades(world, scene.farBlades, time);
+  drawFlowers(world, scene.farFlowers, time);
+  drawSmoke(world, layout.chimney, time);
+  forest.near.forEach((tree) => {
+    if (tree.y > cabin.y) return;
+    drawTree(world, sheet, tree, time);
+  });
+  drawShadow(world, tinted.shadow, "cabin", cabin, 0, settings.shadow);
+  drawSprite(world, sheet, "cabin", cabin.x, cabin.y);
+  drawSprite(
+    world,
+    settings.lamps > 0 ? sheet : tinted.glass,
+    "cabinLights",
+    cabin.x,
+    cabin.y
+  );
+  forest.near.forEach((tree) => {
+    if (tree.y <= cabin.y) return;
+    drawTree(world, sheet, tree, time);
+  });
+  drawBlades(world, scene.middleBlades, time);
+  drawFlowers(world, scene.middleFlowers, time);
+  drawSprite(world, sheet, "lamp", lamp.x, lamp.y);
+  drawShadow(world, tinted.shadow, "rhino", rhino, rhinoFrame, settings.shadow);
+  drawShadow(world, tinted.shadow, "human", human, humanFrame, settings.shadow);
+  drawShadow(world, tinted.shadow, "rhino", rhino, rhinoFrame, {
+    ...fireShadow,
+    lean: 0.9 + Math.sin(time * 8) * 0.05
+  });
+  drawShadow(world, tinted.shadow, "human", human, humanFrame, {
+    ...fireShadow,
+    lean: -0.9 + Math.sin(time * 7) * 0.05
+  });
+  drawSprite(world, sheet, "pit", fire.x, fire.y);
+  drawRhinoTail(world, rhino.x, rhinoTop, time);
+  drawSprite(world, sheet, "rhino", rhino.x, rhinoTop, { frame: rhinoFrame });
+  drawSprite(world, sheet, "human", human.x, human.y, { frame: humanFrame });
+
+  const bird = getBirdPose(layout, time, pettedAt);
+  drawSprite(world, sheet, bird.sprite, bird.x, bird.y, bird);
+  if (settings.life === "day") drawButterflies(world, layout, seed, time);
+  drawLeaves(world, layout, seed, time);
+  return { rhinoFrame, rhinoTop };
+}
+
+function prepareLight(
+  scene: World,
+  settings: PeriodImages["settings"],
+  lights: Lights,
+  seed: number,
+  { time, pointer }: Moment
+) {
+  const { layout, lightMap } = scene;
+  const isDark = settings.life !== "day";
+  const fireflies = isDark ? getFireflies(layout, seed, time) : [];
+
+  drawLightMap(lightMap, layout, lights, settings, time);
+  fireflies.forEach(({ x, y, glow }) =>
+    drawLight(lightMap, lights.firefly, x, y, glow)
+  );
+  if (pointer && isDark) {
+    drawLight(
+      lightMap,
+      lights.pointer,
+      pointer.x,
+      pointer.y,
+      0.8 * getFlicker(time, 7)
+    );
+  }
+  return fireflies;
+}
+
+function applyLight({ lit, world, lightMap }: World) {
+  lit.globalCompositeOperation = "copy";
+  lit.drawImage(world.canvas, 0, 0);
+  lit.globalCompositeOperation = "multiply";
+  lit.drawImage(lightMap.canvas, 0, 0);
+  lit.globalCompositeOperation = "destination-in";
+  lit.drawImage(world.canvas, 0, 0);
+  lit.globalCompositeOperation = "source-over";
+  return lit.canvas;
+}
+
+function drawGlows(
+  context: CanvasRenderingContext2D,
+  scene: World,
+  sheet: HTMLImageElement,
+  images: PeriodImages,
+  lights: Lights,
+  { time }: Moment
+) {
+  const { layout } = scene;
+  const { settings } = images;
+  const flicker = getFlicker(time, 0);
+
+  context.globalAlpha = settings.lamps;
+  drawSprite(context, sheet, "cabinLights", layout.cabin.x, layout.cabin.y);
+  context.globalAlpha = settings.lamps;
+  drawSprite(context, sheet, "lampLight", layout.lamp.x, layout.lamp.y);
+  context.globalAlpha = 1;
+
+  if (settings.life !== "day") {
+    drawMoths(context, { x: layout.lamp.x + 12, y: layout.lamp.y - 34 }, time);
+  }
+  drawFlames(context, layout.fire, time);
+  drawLight(
+    context,
+    lights.fire[0],
+    layout.fire.x,
+    layout.fire.y - 14,
+    settings.fire * 0.17 * flicker
+  );
+  drawLight(
+    context,
+    lights.lamp[0],
+    layout.lamp.x + 12,
+    layout.lamp.y - 34,
+    settings.lamps * 0.3 * flicker
+  );
+}
+
+function drawOwlEyes(
+  context: CanvasRenderingContext2D,
+  scene: World,
+  time: number
+) {
+  const isWatching = time % 11 > 3.5 && Math.floor(time * 6) % 23 !== 0;
+  if (!isWatching) return;
+
+  const [tree] = [...scene.forest.near].sort(
+    (first, second) => first.x - second.x
+  );
+  const glance = Math.sin(time * 0.7) > 0.3 ? 1 : 0;
+  context.fillStyle = "#ffe07a";
+  context.fillRect(
+    Math.round(tree.x) + 8 + glance,
+    Math.round(tree.y) - 62,
+    2,
+    2
+  );
+  context.fillRect(
+    Math.round(tree.x) + 13 + glance,
+    Math.round(tree.y) - 62,
+    2,
+    2
+  );
+}
+
+function drawFrame(
+  context: CanvasRenderingContext2D,
+  scene: World,
+  images: PeriodImages,
+  sheet: HTMLImageElement,
+  tinted: { shadow: HTMLCanvasElement; glass: HTMLCanvasElement },
+  lights: Lights,
+  seed: number,
+  moment: Moment
+) {
+  const { layout, puddle } = scene;
+  const { settings } = images;
+  const { time, pettedAt } = moment;
+
+  drawSky(context, layout, settings, lights, images, seed, time);
+  if (settings.life === "day") drawFarBirds(context, layout, seed, time);
+  if (settings.life === "evening") drawBats(context, layout, seed, time);
+
+  const { rhinoFrame, rhinoTop } = drawWorld(
+    scene,
+    images,
+    sheet,
+    tinted,
+    seed,
+    moment
+  );
+  const fireflies = prepareLight(scene, settings, lights, seed, moment);
+  context.drawImage(applyLight(scene), 0, 0);
+  if (settings.life === "night") drawOwlEyes(context, scene, time);
+  drawGlows(context, scene, sheet, images, lights, moment);
+
+  drawPuddle(
+    puddle,
+    { sheet, sky: images.sky },
+    layout,
+    settings,
+    rhinoFrame,
+    isDrinking(time),
+    time
+  );
+  // The rhino stands in front of the water, so it is cut out of the reflection.
+  puddle.globalCompositeOperation = "destination-out";
+  drawSprite(puddle, sheet, "rhino", layout.rhino.x, rhinoTop, {
+    frame: rhinoFrame
+  });
+  puddle.globalCompositeOperation = "source-over";
+  context.drawImage(puddle.canvas, 0, 0);
+
+  scene.world.clearRect(0, 0, layout.width, layout.height);
+  drawBlades(scene.world, scene.frontBlades, time);
+  drawFlowers(scene.world, scene.frontFlowers, time);
+  context.drawImage(applyLight(scene), 0, 0);
+
+  context.fillStyle = "#eaff9a";
+  fireflies.forEach(({ x, y, glow }) => {
+    context.globalAlpha = glow;
+    context.fillRect(Math.round(x), Math.round(y), 1, 1);
+  });
+  context.globalAlpha = 1;
+  drawHearts(
+    context,
+    layout.rhino.x + 30,
+    layout.rhino.y - 58,
+    time - pettedAt
+  );
+}
+
+export type SceneSpots = {
+  rhino: { x: number; y: number };
+  human: { x: number; y: number };
+  orb: { x: number; y: number };
+};
+
+type SceneOptions = {
+  canvas: HTMLCanvasElement;
+  sheet: HTMLImageElement;
+  onSpotsChange: (spots: SceneSpots) => void;
+};
+
+function readPixelSize(canvas: HTMLCanvasElement) {
+  return parseFloat(getComputedStyle(canvas).getPropertyValue("--pixel"));
+}
+
+export function startScene({ canvas, sheet, onSpotsChange }: SceneOptions) {
+  const frame = canvas.parentElement;
+  const context = canvas.getContext("2d");
+  const seed = Math.floor(Math.random() * 1000);
+  const lights = createLights();
+  const tinted = {
+    shadow: tintImage(sheet, atlasSize.width, atlasSize.height, "#1a1433", 1),
+    glass: tintImage(sheet, atlasSize.width, atlasSize.height, "#8fbfd6", 1)
+  };
+  const startedAt = performance.now() / 1000;
+  const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const state = {
+    scene: null as World,
+    images: null as PeriodImages,
+    period: "",
+    periodChangedAt: -10,
+    pettedAt: -10,
+    wavedAt: -10,
+    pointer: null as Moment["pointer"],
+    isVisible: true,
+    lastFrameAt: 0,
+    request: 0
+  };
+
+  const getTime = () => performance.now() / 1000 - startedAt;
+
+  function reportSpots() {
+    const { layout } = state.scene;
+    const orb = getOrbSpot(layout, state.images.settings);
+    onSpotsChange({
+      rhino: { x: layout.rhino.x + 6, y: layout.rhino.y },
+      human: { x: layout.human.x - 3, y: layout.human.y },
+      orb: { x: orb.x, y: orb.y + 18 }
+    });
+  }
+
+  function changePeriod(period: string) {
+    if (state.period) {
+      state.scene.lastPeriodFrame.drawImage(canvas, 0, 0);
+      state.periodChangedAt = getTime();
+    }
+    state.period = period;
+    state.images = createPeriodImages(sheet, state.scene.layout, period);
+    reportSpots();
+  }
+
+  function draw() {
+    const time = getTime();
+    const { period } = document.documentElement.dataset;
+    if (period !== state.period) changePeriod(period);
+
+    const { scene, images, pettedAt, wavedAt, pointer } = state;
+    context.imageSmoothingEnabled = false;
+    drawFrame(context, scene, images, sheet, tinted, lights, seed, {
+      time,
+      pettedAt,
+      wavedAt,
+      pointer
+    });
+
+    const fade = 1 - (time - state.periodChangedAt) / fadeSeconds;
+    if (fade <= 0) return;
+    context.globalAlpha = fade;
+    context.drawImage(scene.lastPeriodFrame.canvas, 0, 0);
+    context.globalAlpha = 1;
+  }
+
+  function resize() {
+    const pixel = readPixelSize(canvas);
+    const width = Math.ceil(frame.clientWidth / pixel);
+    const height = Math.ceil(frame.clientHeight / pixel);
+    if (canvas.width === width && canvas.height === height && state.scene) {
+      return;
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+    canvas.style.width = `calc(${width} * var(--pixel))`;
+    state.scene = createWorld(width, height, seed);
+    state.period = "";
+    draw();
+  }
+
+  function loop(now: number) {
+    state.request = requestAnimationFrame(loop);
+    if (!state.isVisible) return;
+    if (now - state.lastFrameAt < 1000 / framesPerSecond - 2) return;
+
+    state.lastFrameAt = now;
+    draw();
+  }
+
+  function movePointer(event: PointerEvent) {
+    const bounds = canvas.getBoundingClientRect();
+    const pixel = readPixelSize(canvas);
+    state.pointer = {
+      x: (event.clientX - bounds.left) / pixel,
+      y: (event.clientY - bounds.top) / pixel
+    };
+  }
+
+  const resizeObserver = new ResizeObserver(resize);
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    state.isVisible = entry.isIntersecting;
+  });
+  const periodObserver = new MutationObserver(() => {
+    if (!isStill) return;
+    draw();
+    state.periodChangedAt = -10;
+    draw();
+  });
+
+  resize();
+  resizeObserver.observe(frame);
+  visibilityObserver.observe(canvas);
+  periodObserver.observe(document.documentElement, {
+    attributeFilter: ["data-period"]
+  });
+  window.addEventListener("pointermove", movePointer);
+  if (!isStill) state.request = requestAnimationFrame(loop);
+
+  return {
+    petRhino() {
+      state.pettedAt = getTime();
+    },
+    greetHuman() {
+      state.wavedAt = getTime();
+    },
+    stop() {
+      cancelAnimationFrame(state.request);
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      periodObserver.disconnect();
+      window.removeEventListener("pointermove", movePointer);
+    }
+  };
+}

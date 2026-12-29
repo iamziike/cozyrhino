@@ -9,8 +9,16 @@ pnpm dev
 
 The name, email address and links are in `src/constants/site.ts`.
 
-The pictures are rows of characters in `src/sprites`. Each character is one pixel, and `src/sprites/palette.ts` gives it a colour.
+The campsite is one small canvas, scaled up so every pixel shows. `src/scene/start-scene.ts` draws it frame by frame, and the other files in `src/scene` each look after one part of it, such as the wind, the light or the bird.
 
-Moving pictures are lists of frames in `src/sprites/animations.ts`.
+The colours and creatures of each time of day are in `src/scene/periods.ts`, and the contact room follows along in `src/app/day-periods.css`. The visitor's clock picks the time of day (`src/lib/day-period.ts`), and clicking the sun or moon moves on to the next.
 
-The colours and creatures of each time of day are in `src/app/day-periods.css`. The visitor's clock picks one (`src/lib/day-period.ts`), and clicking the sun or moon moves on to the next.
+All the pictures share `public/scene/atlas.png`, and `src/scene/atlas.ts` says where each one is.
+
+## Art
+
+These are all CC0, recoloured to fit:
+
+- Pines: [Pixel Pine Tree Assets](https://opengameart.org/node/97850) by pistachio
+- Bird: [Bird](https://opengameart.org/content/bird-2) by rmazanek
+- Clouds: [Old Frogatto Clouds](https://opengameart.org/content/old-frogatto-clouds) by Jetrel
