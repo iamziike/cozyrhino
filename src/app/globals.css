@@ -37,6 +37,8 @@
   html {
     scroll-behavior: smooth;
     scrollbar-width: none;
+    /* Scrolling still works, but pinching and double tapping no longer zoom. */
+    touch-action: pan-x pan-y;
     cursor:
       url("/scene/cursor-arrow.png") 0 0,
       auto;

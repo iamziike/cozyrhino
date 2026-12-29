@@ -5,6 +5,7 @@ import { AtlasSprite } from "@/components/atlas-sprite";
 import { SoundButton } from "@/components/sound-button";
 import { site } from "@/constants/site";
 import { getNextPeriod, getPeriod } from "@/lib/day-period";
+import { preventZoom } from "@/lib/prevent-zoom";
 import type { Spot } from "@/scene/layout";
 import { type SceneSpots, startScene } from "@/scene/start-scene";
 import { startSounds } from "@/sound/start-sounds";
@@ -84,6 +85,8 @@ export function Campsite() {
 
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(preventZoom, []);
 
   const changeSound = (isOn: boolean) => {
     soundsRef.current ??= startSounds();
