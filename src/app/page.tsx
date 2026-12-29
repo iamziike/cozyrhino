@@ -16,7 +16,7 @@ export default function HomePage() {
           <ContactRoom />
         </div>
       </main>
-      <footer className="px-5 py-12 text-center text-cream">
+      <footer className="px-5 py-12 text-center text-xl text-cream">
         © {new Date().getFullYear()} {site.name}
       </footer>
     </>

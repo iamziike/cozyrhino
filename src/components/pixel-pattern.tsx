@@ -1,4 +1,4 @@
-import { buildPixelImageUrl } from "@/lib/build-pixel-image-url";
+import { buildPixelSvg } from "@/lib/build-pixel-svg";
 
 type PixelPatternProps = {
   rows: string[];
@@ -16,7 +16,7 @@ export function PixelPattern({ rows, className }: PixelPatternProps) {
       style={{
         minWidth: width,
         minHeight: height,
-        backgroundImage: buildPixelImageUrl(rows),
+        backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(buildPixelSvg(rows))}")`,
         backgroundSize: `${width} ${height}`
       }}
     />

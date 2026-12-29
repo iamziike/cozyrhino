@@ -1,8 +1,8 @@
 @import "tailwindcss";
+@import "./day-periods.css";
 
 @theme {
-  --font-body: var(--font-figtree), sans-serif;
-  --font-display: var(--font-caprasimo), serif;
+  --font-body: var(--font-pixelify), monospace;
 
   --color-ink: #2a1f3d;
   --color-cream: #fff1dc;
@@ -15,18 +15,28 @@
   --ease-pixel: steps(4, end);
 
   --animate-twinkle: twinkle 3s steps(2, end) infinite;
-  --animate-drift: drift 48s steps(48, end) infinite alternate;
-  --animate-smoke: smoke 4.5s steps(9, end) infinite;
-  --animate-flame-second: flame-second 0.6s step-end infinite;
-  --animate-flame-third: flame-third 0.6s step-end infinite;
-  --animate-breathe: breathe 2.4s step-end infinite;
-  --animate-nod: breathe 2.4s step-end 0.3s infinite;
+  --animate-shooting-star: shooting-star 13s linear 2s infinite;
+  --animate-bat: bat-flight 13s linear infinite;
+  --animate-wander: wander 12s ease-in-out infinite;
+  --animate-firefly: firefly 9s ease-in-out infinite;
+  --animate-watch: watch 7s step-end infinite;
+  --animate-cloud: cross-sky 140s linear infinite;
+  --animate-flock: fly-over 38s linear infinite;
+  --animate-leaf: blow-away 11s linear infinite;
+  --animate-smoke: smoke 4.5s steps(12, end) infinite;
+  --animate-glow: glow 1.4s step-end infinite;
+  --animate-nod: nod 2.4s step-end 0.3s infinite;
   --animate-blink: blink 4s step-end infinite;
-  --animate-swish: swish 1.6s step-end infinite;
-  --animate-peck: peck 5s step-end infinite;
-  --animate-hop: hop 0.5s steps(8, end);
-  --animate-flutter: flutter 1.4s steps(14, end);
+  --animate-hop: hop 0.5s ease-out;
+  --animate-flight: flight 3.2s ease-in-out forwards;
+  --animate-away: away 3.2s step-end;
   --animate-float-away: float-away 1.2s steps(10, end) forwards;
+
+  @keyframes play-frames {
+    to {
+      background-position-x: calc(-1 * var(--strip-width));
+    }
+  }
 
   @keyframes twinkle {
     50% {
@@ -34,43 +44,146 @@
     }
   }
 
-  @keyframes drift {
+  @keyframes shooting-star {
+    0%,
+    94% {
+      opacity: 0;
+      transform: rotate(20deg) translateX(0);
+    }
+    95% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(20deg) translateX(45vw);
+    }
+  }
+
+  @keyframes bat-flight {
+    15% {
+      transform: translate(-18vw, 7vh);
+    }
+    28% {
+      transform: translate(-30vw, -4vh);
+    }
+    45% {
+      transform: translate(-55vw, 9vh);
+    }
+    58% {
+      transform: translate(-66vw, -2vh);
+    }
+    78% {
+      transform: translate(-90vw, 5vh);
+    }
+    100% {
+      transform: translate(calc(-100vw - 14rem), -8vh);
+    }
+  }
+
+  @keyframes wander {
+    25% {
+      transform: translate(3vw, calc(-7 * var(--pixel)));
+    }
+    50% {
+      transform: translate(5vw, calc(2 * var(--pixel)));
+    }
+    75% {
+      transform: translate(1vw, calc(-4 * var(--pixel)));
+    }
+  }
+
+  @keyframes firefly {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    40% {
+      opacity: 0.2;
+      transform: translate(2vw, calc(-6 * var(--pixel)));
+    }
+    60% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 0;
+      transform: translate(-1vw, calc(-11 * var(--pixel)));
+    }
+  }
+
+  @keyframes watch {
+    46%,
+    52% {
+      opacity: 0;
+    }
+    48%,
+    54% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cross-sky {
     to {
-      transform: translateX(calc(-48 * var(--pixel)));
+      transform: translateX(calc(100vw + 34 * var(--pixel)));
+    }
+  }
+
+  @keyframes fly-over {
+    25% {
+      transform: translate(28vw, -3vh);
+    }
+    50% {
+      transform: translate(58vw, 1vh);
+    }
+    75%,
+    100% {
+      transform: translate(calc(100vw + 14rem), -6vh);
+    }
+  }
+
+  @keyframes blow-away {
+    20% {
+      transform: translate(24vw, 5vh);
+    }
+    40% {
+      transform: translate(46vw, 1vh);
+    }
+    65% {
+      transform: translate(74vw, 11vh);
+    }
+    100% {
+      transform: translate(calc(100vw + 6rem), 7vh);
     }
   }
 
   @keyframes smoke {
     0% {
       opacity: 0.8;
-      transform: translate(0, 0);
+    }
+    40% {
+      transform: translate(calc(2 * var(--pixel)), calc(-9 * var(--pixel)));
     }
     100% {
       opacity: 0;
-      transform: translate(calc(6 * var(--pixel)), calc(-18 * var(--pixel)));
+      transform: translate(calc(16 * var(--pixel)), calc(-17 * var(--pixel)));
     }
   }
 
-  @keyframes flame-second {
-    0%,
-    66% {
-      opacity: 0;
-    }
-    33% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes flame-third {
+  @keyframes glow {
     0% {
-      opacity: 0;
+      opacity: 0.1;
     }
-    66% {
-      opacity: 1;
+    40% {
+      opacity: 0.15;
+    }
+    70% {
+      opacity: 0.12;
     }
   }
 
-  @keyframes breathe {
+  @keyframes nod {
     50% {
       transform: translateY(var(--pixel));
     }
@@ -86,36 +199,48 @@
     }
   }
 
-  @keyframes swish {
-    50% {
-      transform: rotate(18deg);
-    }
-  }
-
-  @keyframes peck {
-    0%,
-    74%,
-    82% {
-      transform: none;
-    }
-    70%,
-    78% {
-      transform: translateY(var(--pixel)) rotate(14deg);
-    }
-  }
-
   @keyframes hop {
     40% {
       transform: translateY(calc(-8 * var(--pixel)));
     }
   }
 
-  @keyframes flutter {
-    25% {
-      transform: translate(calc(-6 * var(--pixel)), calc(-16 * var(--pixel)));
+  @keyframes flight {
+    20% {
+      transform: translate(calc(14 * var(--pixel)), calc(-14 * var(--pixel)));
     }
-    60% {
-      transform: translate(calc(8 * var(--pixel)), calc(-20 * var(--pixel)));
+    40% {
+      transform: translate(calc(34 * var(--pixel)), calc(-24 * var(--pixel)));
+    }
+    50% {
+      transform: translate(calc(38 * var(--pixel)), calc(-28 * var(--pixel)));
+    }
+    51% {
+      transform: translate(calc(38 * var(--pixel)), calc(-28 * var(--pixel)))
+        scaleX(-1);
+    }
+    75% {
+      transform: translate(calc(-14 * var(--pixel)), calc(-20 * var(--pixel)))
+        scaleX(-1);
+    }
+    76% {
+      transform: translate(calc(-14 * var(--pixel)), calc(-20 * var(--pixel)));
+    }
+    99% {
+      transform: none;
+      visibility: visible;
+    }
+    100% {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes away {
+    0% {
+      visibility: hidden;
+    }
+    100% {
+      visibility: visible;
     }
   }
 
@@ -138,13 +263,13 @@
     }
   }
 
-  @media (width >= 64rem) {
+  @media (width >= 64rem) and (height >= 42rem) {
     :root {
       --pixel: 5px;
     }
   }
 
-  @media (width >= 80rem) {
+  @media (width >= 80rem) and (height >= 54rem) {
     :root {
       --pixel: 6px;
     }
@@ -165,25 +290,153 @@
   }
 }
 
-@utility bg-sunset {
+@utility bg-sky {
   background-image: linear-gradient(
-    #2a2350 0 14%,
-    #3b2b60 14% 28%,
-    #57356f 28% 41%,
-    #7d4278 41% 53%,
-    #a85478 53% 64%,
-    #d07173 64% 74%,
-    #ec976f 74% 84%,
-    #fbc07c 84%
+    var(--sky-1) 0 12%,
+    var(--sky-2) 12% 24%,
+    var(--sky-3) 24% 36%,
+    var(--sky-4) 36% 47%,
+    var(--sky-5) 47% 57%,
+    var(--sky-6) 57% 65%,
+    var(--sky-7) 65% 72%,
+    var(--sky-8) 72%
   );
 }
 
-@utility bg-firelight {
-  background-image: radial-gradient(#ffcf6b99, #f28a3040 45%, transparent 70%);
+@utility bg-meadow {
+  background-image: linear-gradient(
+    #a9c883 0 9%,
+    #93ba72 9% 22%,
+    #7dab64 22% 40%,
+    #689a58 40% 64%,
+    #55894e 64%
+  );
 }
 
-@utility button {
-  @apply inline-block rounded-full bg-scarf px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-scarf-dark;
+@utility daylight {
+  filter: var(--daylight);
+}
+
+@utility beside-fire {
+  filter: var(--beside-fire);
+}
+
+@utility pixel-top-* {
+  top: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-right-* {
+  right: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-bottom-* {
+  bottom: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-left-* {
+  left: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-mb-* {
+  margin-bottom: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-pb-* {
+  padding-bottom: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-gap-* {
+  gap: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-w-* {
+  width: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-h-* {
+  height: calc(--value(integer) * var(--pixel));
+}
+
+@utility -pixel-right-* {
+  right: calc(--value(integer) * -1 * var(--pixel));
+}
+
+@utility -pixel-bottom-* {
+  bottom: calc(--value(integer) * -1 * var(--pixel));
+}
+
+@utility -pixel-left-* {
+  left: calc(--value(integer) * -1 * var(--pixel));
+}
+
+@utility -pixel-mb-* {
+  margin-bottom: calc(--value(integer) * -1 * var(--pixel));
+}
+
+@utility pixel-size-* {
+  width: calc(--value(integer) * var(--pixel));
+  height: calc(--value(integer) * var(--pixel));
+}
+
+@utility pixel-button {
+  @apply inline-block bg-scarf px-6 py-3 text-2xl font-normal text-white;
+  box-shadow:
+    inset 0 var(--pixel) #e0625a,
+    inset 0 calc(-1 * var(--pixel)) #8c2430,
+    0 var(--pixel) var(--color-ink),
+    0 calc(-1 * var(--pixel)) var(--color-ink),
+    var(--pixel) 0 var(--color-ink),
+    calc(-1 * var(--pixel)) 0 var(--color-ink);
+
+  &:hover {
+    background-color: var(--color-scarf-dark);
+  }
+
+  &:active {
+    transform: translateY(var(--pixel));
+    box-shadow:
+      inset 0 var(--pixel) #8c2430,
+      0 var(--pixel) var(--color-ink),
+      0 calc(-1 * var(--pixel)) var(--color-ink),
+      var(--pixel) 0 var(--color-ink),
+      calc(-1 * var(--pixel)) 0 var(--color-ink);
+  }
+}
+
+@utility pixel-corners {
+  --one: var(--pixel);
+  --two: calc(2 * var(--pixel));
+  --four: calc(4 * var(--pixel));
+  clip-path: polygon(
+    0 var(--four),
+    var(--one) var(--four),
+    var(--one) var(--two),
+    var(--two) var(--two),
+    var(--two) var(--one),
+    var(--four) var(--one),
+    var(--four) 0,
+    calc(100% - var(--four)) 0,
+    calc(100% - var(--four)) var(--one),
+    calc(100% - var(--two)) var(--one),
+    calc(100% - var(--two)) var(--two),
+    calc(100% - var(--one)) var(--two),
+    calc(100% - var(--one)) var(--four),
+    100% var(--four),
+    100% calc(100% - var(--four)),
+    calc(100% - var(--one)) calc(100% - var(--four)),
+    calc(100% - var(--one)) calc(100% - var(--two)),
+    calc(100% - var(--two)) calc(100% - var(--two)),
+    calc(100% - var(--two)) calc(100% - var(--one)),
+    calc(100% - var(--four)) calc(100% - var(--one)),
+    calc(100% - var(--four)) 100%,
+    var(--four) 100%,
+    var(--four) calc(100% - var(--one)),
+    var(--two) calc(100% - var(--one)),
+    var(--two) calc(100% - var(--two)),
+    var(--one) calc(100% - var(--two)),
+    var(--one) calc(100% - var(--four)),
+    0 calc(100% - var(--four))
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

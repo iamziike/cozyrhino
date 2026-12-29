@@ -1,12 +1,8 @@
 import { palette } from "@/sprites/palette";
 
-function drawPixel(column: number, row: number) {
-  return `M${column} ${row}h1v1h-1z`;
-}
-
 function drawSymbolInRow(symbol: string, pixels: string, row: number) {
-  return [...pixels]
-    .map((pixel, column) => (pixel === symbol ? drawPixel(column, row) : ""))
+  return [...pixels.matchAll(new RegExp(`${symbol}+`, "g"))]
+    .map((run) => `M${run.index} ${row}h${run[0].length}v1h-${run[0].length}z`)
     .join("");
 }
 

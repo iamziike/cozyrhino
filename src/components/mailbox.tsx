@@ -1,5 +1,5 @@
 import { PixelArt } from "@/components/pixel-art";
-import { bird } from "@/sprites/bird";
+import { SpriteAnimation } from "@/components/sprite-animation";
 import { mailbox, mailboxFlag } from "@/sprites/burrow";
 
 export function Mailbox() {
@@ -10,9 +10,10 @@ export function Mailbox() {
         rows={mailboxFlag}
         className="absolute top-0 left-[calc(17*var(--pixel))] origin-bottom-left rotate-90 transition-transform duration-300 ease-pixel group-focus-within:rotate-0 group-hover:rotate-0"
       />
-      <PixelArt
-        rows={bird}
-        className="absolute -top-[calc(6*var(--pixel))] left-[calc(4*var(--pixel))] animate-peck"
+      <SpriteAnimation
+        name="restingBird"
+        seconds={5.6}
+        className="absolute -top-[calc(9*var(--pixel))] left-[calc(3*var(--pixel))]"
       />
     </div>
   );

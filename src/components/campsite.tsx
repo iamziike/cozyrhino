@@ -1,40 +1,28 @@
-import { Cabin } from "@/components/cabin";
-import { Campfire } from "@/components/campfire";
-import { NightSky } from "@/components/night-sky";
-import { PineForest } from "@/components/pine-forest";
+import { Breeze } from "@/components/breeze";
+import { Landscape } from "@/components/landscape";
 import { PixelArt } from "@/components/pixel-art";
-import { PixelPattern } from "@/components/pixel-pattern";
-import { RhinoMascot } from "@/components/rhino-mascot";
+import { Sky } from "@/components/sky";
 import { site } from "@/constants/site";
-import { grass, smallPine, tallPine } from "@/sprites/campsite";
+import { wordCozy, wordRhino } from "@/sprites/lettering";
 
 export function Campsite() {
   return (
-    <section className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-sunset">
-      <NightSky />
-      <div className="relative mx-auto w-full max-w-6xl px-6 pt-[11svh] pb-10 text-cream sm:px-10">
-        <h1 className="font-display text-[clamp(3.75rem,11vw,9.5rem)] leading-[0.95]">
-          {site.name}
+    <section className="relative isolate min-h-svh overflow-hidden bg-sky pixel-pb-96 md:pixel-pb-46">
+      <Sky />
+      <Landscape />
+      <Breeze />
+      <div className="pointer-events-none relative mx-auto max-w-6xl px-6 pt-[9svh] sm:px-10">
+        <h1 className="flex flex-wrap items-start pixel-gap-6 gap-y-0">
+          <span className="sr-only">{site.name}</span>
+          <PixelArt rows={wordCozy} />
+          <PixelArt rows={wordRhino} />
         </h1>
-        <p className="mt-5 max-w-sm text-xl text-balance sm:mt-8 sm:text-2xl">
+        <p className="mt-4 max-w-sm text-2xl font-medium text-balance text-(--sky-text)">
           {site.description}
         </p>
-        <a href="#contact" className="mt-8 button">
+        <a href="#contact" className="pointer-events-auto mt-6 pixel-button">
           Say hello
         </a>
-      </div>
-      <div className="relative">
-        <div className="relative">
-          <PineForest />
-          <div className="relative flex items-end justify-center gap-[calc(2*var(--pixel))] sm:gap-[calc(8*var(--pixel))]">
-            <PixelArt rows={tallPine} className="hidden shrink-0 lg:block" />
-            <Cabin />
-            <RhinoMascot />
-            <Campfire />
-            <PixelArt rows={smallPine} className="hidden shrink-0 lg:block" />
-          </div>
-        </div>
-        <PixelPattern rows={grass} className="relative -mt-(--pixel)" />
       </div>
     </section>
   );

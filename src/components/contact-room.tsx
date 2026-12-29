@@ -7,16 +7,16 @@ export function ContactRoom() {
     <Room id="contact" title="Say hello" wallClassName="bg-peach">
       <div className="group mt-4 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div className="sm:pb-12">
-          <p className="max-w-sm text-lg">
+          <p className="max-w-sm text-2xl">
             Found a bug, have an idea, or want to work together? Write to me.
           </p>
-          <a href={`mailto:${site.email}`} className="mt-8 button">
+          <a href={`mailto:${site.email}`} className="mt-8 pixel-button">
             {site.email}
           </a>
           <p className="mt-6">
             <a
               href={site.githubUrl}
-              className="text-lg underline decoration-2 underline-offset-4 hover:no-underline"
+              className="text-2xl underline decoration-[3px] underline-offset-4 hover:no-underline"
             >
               GitHub
             </a>

@@ -22,8 +22,8 @@ export function WorkshopRoom() {
         {crafts.map(({ name, description, picture }) => (
           <li key={name} className="flex flex-col justify-between gap-8">
             <div>
-              <h3 className="font-display text-3xl">{name}</h3>
-              <p className="mt-2 max-w-xs text-lg text-balance">
+              <h3 className="text-4xl font-bold">{name}</h3>
+              <p className="mt-2 max-w-xs text-2xl text-balance">
                 {description}
               </p>
             </div>
