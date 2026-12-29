@@ -60,6 +60,19 @@
   image-rendering: pixelated;
 }
 
+@utility pixel-outline {
+  text-shadow:
+    2px 0 var(--color-ink),
+    -2px 0 var(--color-ink),
+    0 2px var(--color-ink),
+    0 -2px var(--color-ink),
+    2px 2px var(--color-ink),
+    -2px 2px var(--color-ink),
+    2px -2px var(--color-ink),
+    -2px -2px var(--color-ink),
+    0 4px var(--color-ink);
+}
+
 @utility pixel-button {
   @apply inline-block bg-scarf px-6 py-3 text-2xl font-normal text-white;
   box-shadow:

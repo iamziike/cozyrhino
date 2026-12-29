@@ -115,6 +115,9 @@ export function Campsite() {
         </>
       )}
       <div className="pointer-events-none relative mt-3 text-center sm:mt-6">
+        <p className="mb-3 px-4 text-base text-cream pixel-outline sm:mb-5 sm:text-3xl">
+          {site.description}
+        </p>
         <a
           href={`mailto:${site.email}`}
           className="pointer-events-auto pixel-button max-sm:px-5 max-sm:py-2 max-sm:text-xl"
