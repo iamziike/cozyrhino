@@ -7,7 +7,7 @@ import {
   randomAt,
   randomBetween
 } from "@/scene/random";
-import { getDirection } from "@/scene/route";
+import { getCoarseDirection, getDirection } from "@/scene/route";
 
 export type Perch = "rhino" | "nest" | "hat" | "shore";
 
@@ -63,7 +63,6 @@ function getPerchedPose(bird: Bird, time: number) {
   const isPecking = mood > 0.75 && time % 5 < 1.6;
   const pecking = [0, 2, 3, 2][Math.floor(time * 7) % 4];
   const blinking = isBlinking(time, 6) ? 1 : 0;
-  // A little hop every time it looks another way.
   const hop = Math.sin(Math.min(1, (time % 8) / 0.2) * Math.PI) * 2;
   return {
     sprite: "birdSit" as SpriteName,
@@ -106,9 +105,10 @@ export function getBirdPose(
   const arc = Math.sin(progress * Math.PI) * 14 * flightSeconds * scale;
   const wingBeat = time * 3.2;
   const isGliding = progress > 0.55 && progress < 0.8;
-  // Each push of the wings lifts the body a little.
   const lift = isGliding ? 0 : Math.sin(wingBeat * Math.PI * 2) * 1.2 * scale;
-  const direction = getDirection(to.x - from.x, (to.scale - from.scale) * 100);
+  const direction = getCoarseDirection(
+    getDirection(to.x - from.x, (to.scale - from.scale) * 100)
+  );
   return {
     x: from.x + (to.x - from.x) * eased,
     y: from.y + (to.y - from.y) * eased - arc - lift,
@@ -118,7 +118,6 @@ export function getBirdPose(
   };
 }
 
-// Takes off from wherever the bird is now, even halfway through another flight.
 export function sendBird(
   layout: SceneLayout,
   bird: Bird,

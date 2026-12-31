@@ -1,123 +1,143 @@
-import type { Spot } from "@/scene/layout";
+import { clamp } from "@/scene/random";
 import {
   createRoute,
   directionCount,
   getRouteSpot,
   getTravelled,
+  type Place,
   type Route
 } from "@/scene/route";
-import { clamp } from "@/scene/random";
-
-type Place = Spot & { scale: number; direction: number };
 
 type Leg<Move extends string> = {
   move: Move;
-  seconds: number;
+  startsAt: number;
+  endsAt: number;
   from: Place;
   turn: number;
   route?: Route;
 };
 
-// Everything someone does from being scared until they are home again, planned
-// from wherever they are. A new scare simply starts a new journey from there.
 export type Journey<Move extends string> = {
-  startedAt: number;
   legs: Leg<Move>[];
+  endsAt: number;
   place: Place;
 };
 
 export function startJourney<Move extends string>(
-  startedAt: number,
+  startsAt: number,
   place: Place
 ): Journey<Move> {
-  return { startedAt, legs: [], place };
+  return { legs: [], endsAt: startsAt, place };
 }
 
 export function addPause<Move extends string>(
-  journey: Journey<Move>,
+  { legs, endsAt, place }: Journey<Move>,
   move: Move,
   seconds: number
 ): Journey<Move> {
-  const leg = { move, seconds, from: journey.place, turn: 0 };
-  return { ...journey, legs: [...journey.legs, leg] };
+  const end = endsAt + seconds;
+  const leg = { move, startsAt: endsAt, endsAt: end, from: place, turn: 0 };
+  return { legs: [...legs, leg], endsAt: end, place };
 }
 
 export function addTurn<Move extends string>(
-  journey: Journey<Move>,
+  { legs, endsAt, place }: Journey<Move>,
   move: Move,
   direction: number,
   secondsPerStep: number
 ): Journey<Move> {
   const half = directionCount / 2;
-  const { place } = journey;
   const difference = direction - place.direction + directionCount + half;
   const turn = (difference % directionCount) - half;
-  const seconds = Math.abs(turn) * secondsPerStep;
-  const leg = { move, seconds, from: place, turn };
+  const end = endsAt + Math.abs(turn) * secondsPerStep;
+  const leg = { move, startsAt: endsAt, endsAt: end, from: place, turn };
   return {
-    ...journey,
-    legs: [...journey.legs, leg],
+    legs: [...legs, leg],
+    endsAt: end,
     place: { ...place, direction }
   };
 }
 
+type Walk = Parameters<typeof createRoute>[1] & { speed: number };
+
 export function addWalk<Move extends string>(
-  journey: Journey<Move>,
+  { legs, endsAt, place }: Journey<Move>,
   move: Move,
-  speed: number,
-  bend: Spot,
-  to: Spot,
-  getScale: (y: number) => number
+  { speed, ...way }: Walk
 ): Journey<Move> {
-  const route = createRoute(journey.place, bend, to, getScale);
-  const seconds = route.length / speed;
-  const leg = { move, seconds, from: journey.place, turn: 0, route };
+  const route = createRoute(place, way);
+  const end = endsAt + route.length / speed;
+  const leg = {
+    move,
+    startsAt: endsAt,
+    endsAt: end,
+    from: place,
+    turn: 0,
+    route
+  };
   return {
-    ...journey,
-    legs: [...journey.legs, leg],
+    legs: [...legs, leg],
+    endsAt: end,
     place: getRouteSpot(route, route.length)
   };
 }
 
-export function getStartDirection(
-  from: Spot,
-  bend: Spot,
-  to: Spot,
-  getScale: (y: number) => number
+export function findLeg<Move extends string>(
+  { legs }: Journey<Move>,
+  move: Move
 ) {
-  return createRoute(from, bend, to, getScale).gaps[0].direction;
+  return legs.find((leg) => leg.move === move);
 }
 
-export function getJourneyEnd({ startedAt, legs }: Journey<string>) {
-  return legs.reduce((end, leg) => end + leg.seconds, startedAt);
-}
-
-export function getLegStart(
-  { startedAt, legs }: Journey<string>,
-  index: number
-) {
-  return legs
-    .slice(0, index)
-    .reduce((start, leg) => start + leg.seconds, startedAt);
+export function stayUntil<Move extends string>(
+  journey: Journey<Move>,
+  move: Move,
+  time: number
+): Journey<Move> {
+  const waiting = findLeg(journey, move);
+  const extra = Math.max(0, time - waiting.endsAt);
+  const legs = journey.legs.map((leg) => ({
+    ...leg,
+    startsAt: leg.startsAt + (leg.startsAt >= waiting.endsAt ? extra : 0),
+    endsAt: leg.endsAt + (leg.endsAt >= waiting.endsAt ? extra : 0)
+  }));
+  return { ...journey, legs, endsAt: journey.endsAt + extra };
 }
 
 export function getJourneyPose<Move extends string>(
-  journey: Journey<Move>,
+  { legs }: Journey<Move>,
   time: number
 ) {
-  const ends = journey.legs.map((_, index) => getLegStart(journey, index + 1));
-  const found = ends.findIndex((end) => time < end);
-  const index = found < 0 ? ends.length - 1 : found;
-  const { move, seconds, from, turn, route } = journey.legs[index];
-  const age = time - getLegStart(journey, index);
+  const { move, startsAt, endsAt, from, turn, route } =
+    legs.find((leg) => time < leg.endsAt) ?? legs[legs.length - 1];
+  const age = time - startsAt;
+  const seconds = endsAt - startsAt;
   const progress = seconds > 0 ? clamp(age / seconds, 0, 1) : 1;
   const travelled = route ? getTravelled(route, progress) : 0;
-  const turned = Math.round(turn * progress);
+  const turned = from.direction + Math.round(turn * progress);
   const place = route
     ? getRouteSpot(route, travelled)
-    : {
-        ...from,
-        direction: (from.direction + turned + directionCount) % directionCount
-      };
-  return { ...place, move, index, age, progress, travelled };
+    : { ...from, direction: (turned + directionCount) % directionCount };
+  return {
+    ...place,
+    move,
+    age,
+    left: endsAt - time,
+    progress,
+    travelled,
+    distance: route?.length ?? 0
+  };
+}
+
+// Fits whole strides into the way, so everyone arrives on the same foot.
+export function getStepFrame(
+  { travelled, distance }: { travelled: number; distance: number },
+  stride: number,
+  frameCount: number,
+  firstStep = 0
+) {
+  if (distance === 0) return 0;
+  const strides = Math.max(1, Math.round(distance / stride));
+  const step = (travelled / distance) * strides + firstStep;
+  return Math.floor(step * frameCount) % frameCount;
 }

@@ -5,7 +5,6 @@ import { getWind } from "@/scene/wind";
 const middleFrame = 4;
 const radiansPerFrame = 0.13;
 
-// The two lanterns swing in opposite directions, so they meet and part.
 export function getLanterns({ lamp }: SceneLayout, time: number) {
   const reach = 0.2 + getWind(lamp.x, time) * 0.24;
 

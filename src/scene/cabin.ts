@@ -6,7 +6,6 @@ const leftCorner = { x: -89, y: -12 };
 const frontCorner = { x: -44, y: 3 };
 const rightCorner = { x: 89, y: -10 };
 
-// Where the stone base meets the ground, following the corners of the picture.
 function getBaseHeight(x: number) {
   const [start, end] =
     x < frontCorner.x ? [leftCorner, frontCorner] : [frontCorner, rightCorner];

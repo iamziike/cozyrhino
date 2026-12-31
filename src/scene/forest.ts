@@ -78,7 +78,6 @@ export function createForest(layout: SceneLayout, seed: number) {
 
 export type Forest = ReturnType<typeof createForest>;
 
-// Each branch moves a little on its own while the whole tree leans with the gust.
 export function drawTree(
   context: CanvasRenderingContext2D,
   sheet: CanvasImageSource,

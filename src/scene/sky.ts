@@ -13,7 +13,6 @@ import { randomAt, randomBetween } from "@/scene/random";
 
 const colorSteps = 26;
 
-// Clouds near the horizon are further away, so they are drawn first and seem slower.
 const cloudLayers: { name: SpriteName; height: number; strength: number }[] = [
   { name: "cloud3", height: 0.5, strength: 0.85 },
   { name: "cloud2", height: 0.42, strength: 0.85 },
@@ -199,7 +198,6 @@ export function drawSky(
   drawOrb(context, layout, settings, lights);
   drawClouds(context, layout, images.clouds, seed, time);
 
-  // A second, fainter pass lets the sun and moon shine through passing clouds.
   context.globalAlpha = 0.4;
   drawOrbFace(context, layout, settings);
   context.globalAlpha = 1;

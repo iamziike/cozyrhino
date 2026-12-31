@@ -31,12 +31,11 @@ export function createLayout(width: number, height: number) {
     human,
     cabin,
     lamp,
-    // Behind the corner of the cabin, or in front of it when there is no room.
     hideout: isNarrow
       ? { x: cabin.x - 46, y: cabin.y + 14, peek: 0 }
       : { x: cabin.x - 48, y: cabin.y - 14, peek: 33 },
     door: { x: cabin.x + 14, y: cabin.y + 3 },
-    chimney: { x: cabin.x + 28, y: cabin.y - 160 },
+    chimney: { x: cabin.x + 29, y: cabin.y - 165 },
     puddle: {
       x: rhino.x + 46,
       y: rhino.y + 13,
@@ -46,7 +45,6 @@ export function createLayout(width: number, height: number) {
   };
 }
 
-// The ground rises and falls a little, so the woods don't stand on a ruler.
 export function getHorizonAt(layout: SceneLayout, x: number) {
   return Math.round(
     layout.horizon + Math.sin(x * 0.031) * 3 + Math.sin(x * 0.083 + 2) * 1.6

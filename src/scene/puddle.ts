@@ -52,7 +52,7 @@ function drawFireStreaks(
 
 export function drawPuddle(
   context: CanvasRenderingContext2D,
-  images: { sheet: CanvasImageSource; sky: HTMLCanvasElement },
+  images: { rhino: CanvasImageSource; sky: HTMLCanvasElement },
   layout: SceneLayout,
   settings: PeriodSettings,
   rhino: ReturnType<typeof getRhinoPose>,
@@ -90,20 +90,27 @@ export function drawPuddle(
   );
 
   context.globalCompositeOperation = "source-atop";
-  const reflectedRows = rhino.isHome ? rows : [];
-  reflectedRows.forEach(({ y, sway }) =>
+  const frameX = sprite.x + (rhino.frame % sprite.perRow) * sprite.width;
+  const frameY =
+    sprite.y + Math.floor(rhino.frame / sprite.perRow) * sprite.height;
+  rows.forEach(({ y, sway }) => {
+    const depth = ((y - rhino.y) * rhinoStretch - rhino.height) / rhino.scale;
+    const row = Math.round(sprite.anchorY - depth);
+    if (row < 0) return;
+    if (row >= sprite.height) return;
+
     context.drawImage(
-      images.sheet,
-      sprite.x + rhino.frame * sprite.width,
-      sprite.y + Math.round(sprite.anchorY - (y - rhino.y) * rhinoStretch),
+      images.rhino,
+      frameX,
+      frameY + row,
       sprite.width,
       1,
-      rhino.x - sprite.anchorX + sway,
+      Math.round(rhino.x - sprite.anchorX * rhino.scale + sway),
       y,
-      sprite.width,
+      Math.round(sprite.width * rhino.scale),
       1
-    )
-  );
+    );
+  });
 
   const [red, green, blue] = settings.ambient;
   const darkness = 1 - (red + green + blue) / 3 / 255;

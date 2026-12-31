@@ -1,4 +1,4 @@
-export const atlasSize = { width: 3712, height: 676 };
+export const atlasSize = { width: 3712, height: 935 };
 
 export const atlas = {
   rhino: {
@@ -8,11 +8,11 @@ export const atlas = {
     height: 108,
     anchorX: 54,
     anchorY: 86,
-    perRow: 28,
+    perRow: 22,
     sheet: "scene"
   },
   humanStand: {
-    x: 1321,
+    x: 1585,
     y: 357,
     width: 92,
     height: 104,
@@ -23,7 +23,7 @@ export const atlas = {
   },
   rhinoWalk: {
     x: 0,
-    y: 1013,
+    y: 1603,
     width: 128,
     height: 71,
     anchorX: 64,
@@ -33,7 +33,7 @@ export const atlas = {
   },
   rhinoRun: {
     x: 0,
-    y: 527,
+    y: 718,
     width: 130,
     height: 81,
     anchorX: 65,
@@ -43,17 +43,17 @@ export const atlas = {
   },
   rhinoFall: {
     x: 0,
-    y: 0,
+    y: 2243,
     width: 130,
-    height: 93,
+    height: 71,
     anchorX: 65,
-    anchorY: 84,
+    anchorY: 62,
     perRow: 28,
     sheet: "moves"
   },
   camperWalk: {
     x: 0,
-    y: 852,
+    y: 1286,
     width: 36,
     height: 80,
     anchorX: 18,
@@ -63,37 +63,57 @@ export const atlas = {
   },
   camperRun: {
     x: 0,
-    y: 360,
-    width: 44,
+    y: 385,
+    width: 46,
     height: 83,
-    anchorX: 22,
+    anchorX: 23,
     anchorY: 79,
-    perRow: 84,
+    perRow: 80,
     sheet: "moves"
+  },
+  rhinoSit: {
+    x: 0,
+    y: 1527,
+    width: 92,
+    height: 75,
+    anchorX: 36,
+    anchorY: 72,
+    perRow: 3,
+    sheet: "moves"
+  },
+  batFly: {
+    x: 0,
+    y: 720,
+    width: 46,
+    height: 42,
+    anchorX: 23,
+    anchorY: 22,
+    perRow: 80,
+    sheet: "scene"
   },
   camperFall: {
     x: 0,
-    y: 187,
+    y: 0,
     width: 148,
-    height: 86,
+    height: 96,
     anchorX: 74,
-    anchorY: 70,
+    anchorY: 76,
     perRow: 25,
     sheet: "moves"
   },
   camperTumble: {
     x: 0,
-    y: 1298,
+    y: 2457,
     width: 66,
-    height: 64,
+    height: 66,
     anchorX: 23,
-    anchorY: 65,
-    perRow: 7,
+    anchorY: 66,
+    perRow: 12,
     sheet: "moves"
   },
   birdFly: {
     x: 0,
-    y: 588,
+    y: 847,
     width: 36,
     height: 29,
     anchorX: 18,
@@ -103,7 +123,7 @@ export const atlas = {
   },
   birdSit: {
     x: 43,
-    y: 647,
+    y: 906,
     width: 30,
     height: 22,
     anchorX: 15,
@@ -113,7 +133,7 @@ export const atlas = {
   },
   birdNest: {
     x: 1984,
-    y: 647,
+    y: 906,
     width: 16,
     height: 10,
     anchorX: 8,
@@ -123,7 +143,7 @@ export const atlas = {
   },
   mallowBox: {
     x: 1964,
-    y: 647,
+    y: 906,
     width: 19,
     height: 15,
     anchorX: -6,
@@ -132,7 +152,7 @@ export const atlas = {
     sheet: "scene"
   },
   log: {
-    x: 2234,
+    x: 2498,
     y: 357,
     width: 92,
     height: 90,
@@ -148,12 +168,12 @@ export const atlas = {
     height: 90,
     anchorX: 50,
     anchorY: 72,
-    perRow: 23,
+    perRow: 40,
     sheet: "scene"
   },
   cabinDoor: {
-    x: 2170,
-    y: 466,
+    x: 53,
+    y: 647,
     width: 28,
     height: 54,
     anchorX: 12,
@@ -162,8 +182,8 @@ export const atlas = {
     sheet: "scene"
   },
   cabinDoorLights: {
-    x: 2311,
-    y: 466,
+    x: 194,
+    y: 647,
     width: 28,
     height: 54,
     anchorX: 12,
@@ -191,6 +211,16 @@ export const atlas = {
     perRow: 1,
     sheet: "scene"
   },
+  rhinoSettle: {
+    x: 2905,
+    y: 248,
+    width: 132,
+    height: 108,
+    anchorX: 54,
+    anchorY: 86,
+    perRow: 4,
+    sheet: "scene"
+  },
   rhinoSleep: {
     x: 0,
     y: 357,
@@ -198,12 +228,12 @@ export const atlas = {
     height: 108,
     anchorX: 54,
     anchorY: 86,
-    perRow: 10,
+    perRow: 12,
     sheet: "scene"
   },
   nest: {
-    x: 3201,
-    y: 466,
+    x: 63,
+    y: 805,
     width: 40,
     height: 34,
     anchorX: 14,
@@ -212,8 +242,8 @@ export const atlas = {
     sheet: "scene"
   },
   pit: {
-    x: 3282,
-    y: 466,
+    x: 144,
+    y: 805,
     width: 52,
     height: 30,
     anchorX: 26,
@@ -222,8 +252,8 @@ export const atlas = {
     sheet: "scene"
   },
   lamp: {
-    x: 2117,
-    y: 466,
+    x: 0,
+    y: 647,
     width: 52,
     height: 72,
     anchorX: 26,
@@ -232,8 +262,8 @@ export const atlas = {
     sheet: "scene"
   },
   tail: {
-    x: 2647,
-    y: 466,
+    x: 530,
+    y: 647,
     width: 34,
     height: 46,
     anchorX: 52,
@@ -242,8 +272,8 @@ export const atlas = {
     sheet: "scene"
   },
   lantern: {
-    x: 3335,
-    y: 466,
+    x: 197,
+    y: 805,
     width: 30,
     height: 30,
     anchorX: 15,
@@ -252,8 +282,8 @@ export const atlas = {
     sheet: "scene"
   },
   lanternLight: {
-    x: 0,
-    y: 557,
+    x: 468,
+    y: 805,
     width: 30,
     height: 30,
     anchorX: 15,
@@ -282,8 +312,8 @@ export const atlas = {
     sheet: "scene"
   },
   cloud3: {
-    x: 2452,
-    y: 466,
+    x: 335,
+    y: 647,
     width: 74,
     height: 50,
     anchorX: 0,
@@ -302,7 +332,7 @@ export const atlas = {
     sheet: "scene"
   },
   cloud5: {
-    x: 2058,
+    x: 2322,
     y: 357,
     width: 175,
     height: 101,
@@ -312,8 +342,8 @@ export const atlas = {
     sheet: "scene"
   },
   cloud6: {
-    x: 3138,
-    y: 466,
+    x: 0,
+    y: 805,
     width: 62,
     height: 41,
     anchorX: 0,
@@ -373,7 +403,7 @@ export const atlas = {
   },
   stump: {
     x: 0,
-    y: 647,
+    y: 906,
     width: 42,
     height: 29,
     anchorX: 22,
@@ -382,8 +412,8 @@ export const atlas = {
     sheet: "scene"
   },
   wordCozy: {
-    x: 2527,
-    y: 466,
+    x: 410,
+    y: 647,
     width: 119,
     height: 50,
     anchorX: 0,
@@ -392,8 +422,8 @@ export const atlas = {
     sheet: "scene"
   },
   wordRhino: {
-    x: 2988,
-    y: 466,
+    x: 871,
+    y: 647,
     width: 149,
     height: 44,
     anchorX: 0,

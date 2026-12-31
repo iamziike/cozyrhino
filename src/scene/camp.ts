@@ -1,7 +1,7 @@
+import { atlas } from "@/scene/atlas";
 import { drawRows, drawSprite } from "@/scene/draw-sprite";
 import type { SceneLayout } from "@/scene/layout";
 import {
-  clamp,
   easeInOut,
   getProgress,
   randomAt,
@@ -21,7 +21,6 @@ const flameColors = [
 export function getTailFrame(time: number, isExcited: boolean) {
   if (isExcited) return Math.floor(time * 14) % 10;
 
-  // One lazy swish, then the tail hangs still for a while.
   return Math.min(9, Math.floor((time % 5) * 6)) % 10;
 }
 
@@ -134,14 +133,12 @@ export function drawSnores(
 
 type Blaze = { startedAt: number; startSize: number };
 
-// Fed again while still burning high, it grows on from the size it has.
 export function getBlazeSize({ startedAt, startSize }: Blaze, time: number) {
   const age = time - startedAt;
   const grown = startSize + (1 - startSize) * getProgress(age, 0, 0.5);
   return grown * (1 - easeInOut(getProgress(age, 5, 12)));
 }
 
-// The marshmallows fly off the stick and land in the fire, which flares up.
 export function drawFallingMallows(
   context: CanvasRenderingContext2D,
   { fire, human }: SceneLayout,
@@ -184,31 +181,6 @@ export function drawFallingMallows(
     context.fillStyle = "#fffaf0";
     context.fillRect(x, y, isOnSide ? 4 : 3, isOnSide ? 2 : 3);
   });
-}
-
-// Little puffs that stay behind where someone was when each one left.
-export function drawSingeSmoke(
-  context: CanvasRenderingContext2D,
-  age: number,
-  getSpot: (secondsAgo: number) => { x: number; y: number; scale: number }
-) {
-  Array.from({ length: 12 }, (_, index) => index).forEach((index) => {
-    const secondsAgo = ((age * 9) % 1) / 9 + index / 9;
-    if (secondsAgo > age) return;
-
-    const { x, y, scale } = getSpot(secondsAgo);
-    const progress = secondsAgo / 1.34;
-    const size = Math.max(1, Math.round((2 + progress * 5) * scale));
-    context.globalAlpha = clamp(0.55 * (1 - progress), 0, 1);
-    context.fillStyle = "#4a4458";
-    context.fillRect(
-      Math.round(x - size / 2 + Math.sin(index * 2 + secondsAgo * 5) * 2),
-      Math.round(y - (30 + progress * 26) * scale),
-      size,
-      size
-    );
-  });
-  context.globalAlpha = 1;
 }
 
 export function drawFlames(
@@ -272,7 +244,8 @@ export function drawFlames(
 
 export function drawShadow(
   context: CanvasRenderingContext2D,
-  shadowSheet: CanvasImageSource,
+  silhouette: CanvasRenderingContext2D,
+  sheet: CanvasImageSource,
   name: Parameters<typeof drawSprite>[2],
   spot: { x: number; y: number; scale?: number },
   frame: number,
@@ -280,13 +253,28 @@ export function drawShadow(
 ) {
   if (shadow.strength <= 0) return;
 
+  const { width, height, anchorX, anchorY } = atlas[name];
+  const scale = spot.scale ?? 1;
+  silhouette.globalCompositeOperation = "copy";
+  drawSprite(silhouette, sheet, name, anchorX, anchorY, { frame });
+  silhouette.globalCompositeOperation = "source-in";
+  silhouette.fillStyle = "#1a1433";
+  silhouette.fillRect(0, 0, width, height);
+
   context.save();
   context.globalAlpha = shadow.strength;
   context.translate(Math.round(spot.x), Math.round(spot.y - 2));
   context.transform(1, 0, shadow.lean, -shadow.length, 0, 0);
-  drawSprite(context, shadowSheet, name, 0, 0, {
-    frame,
-    scale: spot.scale
-  });
+  context.drawImage(
+    silhouette.canvas,
+    0,
+    0,
+    width,
+    height,
+    -anchorX * scale,
+    -anchorY * scale,
+    width * scale,
+    height * scale
+  );
   context.restore();
 }

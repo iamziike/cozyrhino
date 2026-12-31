@@ -17,7 +17,6 @@ type SceneButtonProps = {
   onClick: () => void;
 };
 
-// The scene moves each button along with whatever it follows.
 function SceneButton({
   label,
   follows,

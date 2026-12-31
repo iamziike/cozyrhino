@@ -1,13 +1,9 @@
-import { drawRows } from "@/scene/draw-sprite";
+import { drawRows, drawSprite } from "@/scene/draw-sprite";
 import type { SceneLayout } from "@/scene/layout";
 import { randomAt, randomBetween } from "@/scene/random";
+import { getCoarseDirection, getDirection } from "@/scene/route";
 import { getWind } from "@/scene/wind";
 
-const batFrames = [
-  ["b.........b", "bb.......bb", ".bbb.b.bbb.", "..bbbbbbb..", "....bbb...."],
-  ["...........", "....b.b....", "bbbbbbbbbbb", ".bb.bbb.bb.", ".....b....."],
-  ["...........", "....b.b....", "..bbbbbbb..", ".bbbbbbbbb.", "bb..bbb..bb"]
-];
 const gullFrames = [
   ["b.....b", ".bb.bb.", "...b..."],
   [".......", "bbb.bbb", "...b..."],
@@ -45,24 +41,48 @@ export function drawFarBirds(
   });
 }
 
+function getBatSpot(
+  layout: SceneLayout,
+  seed: number,
+  index: number,
+  time: number
+) {
+  const pace = randomBetween(seed, index + 70, 0.17, 0.23);
+  const turn = time * pace + index * 2.6 + randomAt(seed, index + 80) * 2;
+  const angle = turn + Math.sin(turn * 2.7) * 0.35;
+  const distance = 2.2 - Math.sin(angle) * 1.1;
+  const across = Math.cos(angle) * 1.7 + Math.sin(turn * 0.31) * 0.5;
+  const flutter = Math.sin(time * 3.1 + index) + Math.sin(time * 4.7) * 0.6;
+  return {
+    across,
+    distance,
+    scale: 0.75 / distance,
+    x: layout.width * (0.45 + (across * 0.36) / distance),
+    y: layout.horizon * (0.78 - 0.5 / distance) + (flutter * 5) / distance
+  };
+}
+
 export function drawBats(
   context: CanvasRenderingContext2D,
+  sheet: CanvasImageSource,
   layout: SceneLayout,
   seed: number,
   time: number
 ) {
-  Array.from({ length: 2 }, (_, index) => index).forEach((index) => {
-    const pace = randomBetween(seed, index + 70, 0.2, 0.3);
-    const phase = randomAt(seed, index + 80) * 20;
-    const moment = time * pace + phase;
-    const x =
-      layout.width *
-      (0.5 + 0.56 * Math.sin(moment * 0.9) * Math.cos(moment * 0.37 + index));
-    const y =
-      layout.horizon *
-      (0.5 + 0.26 * Math.sin(moment * 1.7) + 0.09 * Math.sin(moment * 5.3));
-    const frame = [0, 1, 2, 1][Math.floor(time * 9 + index) % 4];
-    drawRows(context, batFrames[frame], { b: "#17122b" }, x, y);
+  [0, 1].forEach((index) => {
+    const spot = getBatSpot(layout, seed, index, time);
+    const next = getBatSpot(layout, seed, index, time + 0.2);
+    const direction = getCoarseDirection(
+      getDirection(
+        next.across - spot.across,
+        (spot.distance - next.distance) / 4
+      )
+    );
+    const wingBeat = Math.floor(time * 12 + index * 2) % 6;
+    drawSprite(context, sheet, "batFly", spot.x, spot.y, {
+      frame: direction * 6 + wingBeat,
+      scale: spot.scale
+    });
   });
 }
 
@@ -147,21 +167,25 @@ export function drawLeaves(
 export function drawSmoke(
   context: CanvasRenderingContext2D,
   chimney: { x: number; y: number },
-  time: number
+  time: number,
+  color: string,
+  isPuffVisible: (age: number) => boolean
 ) {
   Array.from({ length: 34 }, (_, index) => index).forEach((index) => {
     const life = time * 0.13 + index / 34;
     const age = life % 1;
+    if (!isPuffVisible(age)) return;
+
     const radius = Math.round(2 + age * 9);
     const x =
       chimney.x +
       age * age * 74 +
-      Math.sin(age * 8 + index) * (1 + age * 5) +
+      Math.sin(age * 8 + index) * (1.5 + age * 5) +
       getWind(chimney.x, time) * age * 20;
     const y = chimney.y - age * 62 + (index % 3);
 
     context.globalAlpha = 0.2 * (1 - age) ** 1.2;
-    context.fillStyle = "#ded5dc";
+    context.fillStyle = color;
     Array.from({ length: radius * 2 + 1 }, (_, row) => row - radius).forEach(
       (row) => {
         const halfWidth = Math.round(Math.sqrt(radius * radius - row * row));

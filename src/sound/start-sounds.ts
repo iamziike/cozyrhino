@@ -79,7 +79,6 @@ export function startSounds() {
       state.burst = source;
       source.start();
 
-      // Louder and quieter together with the flames on screen.
       const now = context.currentTime;
       flames.gain.cancelScheduledValues(now);
       flames.gain.setTargetAtTime(2.2, now, 0.15);
