@@ -1,7 +1,12 @@
 import { drawRows, drawSprite } from "@/scene/draw-sprite";
-import { jumpLanding } from "@/scene/actors";
 import type { SceneLayout } from "@/scene/layout";
-import { randomAt, randomBetween } from "@/scene/random";
+import {
+  clamp,
+  easeInOut,
+  getProgress,
+  randomAt,
+  randomBetween
+} from "@/scene/random";
 import { getWind } from "@/scene/wind";
 
 const flameColors = [
@@ -22,26 +27,29 @@ export function getTailFrame(time: number, isExcited: boolean) {
 
 export function drawLandingDust(
   context: CanvasRenderingContext2D,
-  rhino: SceneLayout["rhino"],
+  spot: { x: number; y: number; scale: number },
+  size: number,
   age: number
 ) {
-  const progress = (age - jumpLanding) / 1.1;
+  const progress = age / 1.1;
   if (progress < 0) return;
   if (progress > 1) return;
 
   context.fillStyle = "#d8cfa4";
   Array.from({ length: 16 }, (_, index) => index).forEach((index) => {
     const side = index % 2 === 0 ? 1 : -1;
-    const reach = randomBetween(5, index, 26, 48);
-    const size = Math.round((1 - progress) * randomBetween(6, index, 2, 5));
+    const reach = randomBetween(5, index, 26, 48) * size * spot.scale;
+    const grain = Math.ceil(
+      (1 - progress) * randomBetween(6, index, 2, 5) * spot.scale
+    );
     context.globalAlpha = (1 - progress) * 0.75;
     context.fillRect(
-      Math.round(rhino.x + side * reach * (0.65 + progress * 0.5)),
+      Math.round(spot.x + side * reach * (0.65 + progress * 0.5)),
       Math.round(
-        rhino.y - Math.sin(progress * 2) * randomBetween(7, index, 1, 8)
+        spot.y - Math.sin(progress * 2) * randomBetween(7, index, 1, 8)
       ),
-      size,
-      size
+      grain,
+      grain
     );
   });
   context.globalAlpha = 1;
@@ -124,6 +132,85 @@ export function drawSnores(
   context.globalAlpha = 1;
 }
 
+type Blaze = { startedAt: number; startSize: number };
+
+// Fed again while still burning high, it grows on from the size it has.
+export function getBlazeSize({ startedAt, startSize }: Blaze, time: number) {
+  const age = time - startedAt;
+  const grown = startSize + (1 - startSize) * getProgress(age, 0, 0.5);
+  return grown * (1 - easeInOut(getProgress(age, 5, 12)));
+}
+
+// The marshmallows fly off the stick and land in the fire, which flares up.
+export function drawFallingMallows(
+  context: CanvasRenderingContext2D,
+  { fire, human }: SceneLayout,
+  age: number
+) {
+  if (age > 1.8) return;
+
+  Array.from({ length: 6 }, (_, index) => index).forEach((index) => {
+    const progress = (age - index * 0.07) / randomBetween(31, index, 0.6, 0.95);
+    const target = fire.x + randomBetween(32, index, -9, 9);
+    if (progress < 0) return;
+    if (progress > 1.5) return;
+    if (progress > 1) {
+      const flare = (progress - 1) * 2;
+      context.globalAlpha = 1 - flare;
+      context.fillStyle = "#ffe07a";
+      [-1, 0, 1].forEach((side) =>
+        context.fillRect(
+          Math.round(target + side * flare * 9),
+          Math.round(fire.y - 12 - flare * (18 - Math.abs(side) * 6)),
+          2,
+          2
+        )
+      );
+      context.globalAlpha = 1;
+      return;
+    }
+
+    const start = { x: human.x - 25 + index * 2, y: human.y - 24 };
+    const height = randomBetween(33, index, 16, 34);
+    const x = Math.round(start.x + (target - start.x) * progress);
+    const y = Math.round(
+      start.y +
+        (fire.y - 8 - start.y) * progress -
+        Math.sin(progress * Math.PI) * height
+    );
+    const isOnSide = Math.floor(progress * 7 + index) % 2 === 0;
+    context.fillStyle = "#c99a7a";
+    context.fillRect(x, y, isOnSide ? 4 : 3, isOnSide ? 3 : 4);
+    context.fillStyle = "#fffaf0";
+    context.fillRect(x, y, isOnSide ? 4 : 3, isOnSide ? 2 : 3);
+  });
+}
+
+// Little puffs that stay behind where someone was when each one left.
+export function drawSingeSmoke(
+  context: CanvasRenderingContext2D,
+  age: number,
+  getSpot: (secondsAgo: number) => { x: number; y: number; scale: number }
+) {
+  Array.from({ length: 12 }, (_, index) => index).forEach((index) => {
+    const secondsAgo = ((age * 9) % 1) / 9 + index / 9;
+    if (secondsAgo > age) return;
+
+    const { x, y, scale } = getSpot(secondsAgo);
+    const progress = secondsAgo / 1.34;
+    const size = Math.max(1, Math.round((2 + progress * 5) * scale));
+    context.globalAlpha = clamp(0.55 * (1 - progress), 0, 1);
+    context.fillStyle = "#4a4458";
+    context.fillRect(
+      Math.round(x - size / 2 + Math.sin(index * 2 + secondsAgo * 5) * 2),
+      Math.round(y - (30 + progress * 26) * scale),
+      size,
+      size
+    );
+  });
+  context.globalAlpha = 1;
+}
+
 export function drawFlames(
   context: CanvasRenderingContext2D,
   fire: SceneLayout["fire"],
@@ -189,7 +276,6 @@ export function drawShadow(
   name: Parameters<typeof drawSprite>[2],
   spot: { x: number; y: number; scale?: number },
   frame: number,
-  isFlipped: boolean,
   shadow: { lean: number; length: number; strength: number }
 ) {
   if (shadow.strength <= 0) return;
@@ -200,7 +286,6 @@ export function drawShadow(
   context.transform(1, 0, shadow.lean, -shadow.length, 0, 0);
   drawSprite(context, shadowSheet, name, 0, 0, {
     frame,
-    isFlipped,
     scale: spot.scale
   });
   context.restore();

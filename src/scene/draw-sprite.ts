@@ -2,7 +2,6 @@ import { atlas, type SpriteName } from "@/scene/atlas";
 
 type SpriteOptions = {
   frame?: number;
-  isFlipped?: boolean;
   scale?: number;
 };
 
@@ -12,17 +11,17 @@ export function drawSprite(
   name: SpriteName,
   x: number,
   y: number,
-  { frame = 0, isFlipped = false, scale = 1 }: SpriteOptions = {}
+  { frame = 0, scale = 1 }: SpriteOptions = {}
 ) {
   const sprite = atlas[name];
+  const row = Math.floor(frame / sprite.perRow);
 
   context.save();
   context.translate(Math.round(x), Math.round(y));
-  if (isFlipped) context.scale(-1, 1);
   context.drawImage(
     sheet,
-    sprite.x + frame * sprite.width,
-    sprite.y,
+    sprite.x + (frame % sprite.perRow) * sprite.width,
+    sprite.y + row * sprite.height,
     sprite.width,
     sprite.height,
     Math.round(-sprite.anchorX * scale),

@@ -9,9 +9,9 @@ const batFrames = [
   ["...........", "....b.b....", "..bbbbbbb..", ".bbbbbbbbb.", "bb..bbb..bb"]
 ];
 const gullFrames = [
-  ["b...b", ".b.b.", "..b.."],
-  [".....", "bb.bb", "..b.."],
-  [".....", ".bbb.", "b...b"]
+  ["b.....b", ".bb.bb.", "...b..."],
+  [".......", "bbb.bbb", "...b..."],
+  [".......", "..bbb..", "bb...bb"]
 ];
 const butterflyFrames = [
   ["w...w", "wwbww", ".wbw."],
@@ -19,7 +19,7 @@ const butterflyFrames = [
   ["..w..", "..b..", "..b.."]
 ];
 const wingColors = ["#ffb648", "#fff6e0", "#8fb4ff", "#f7a8b8"];
-const leafColors = ["#d9803a", "#c25a35", "#e8b04a", "#8fa34a"];
+const leafColors = ["#5a9651", "#7db35a", "#3f7a4b", "#a3c766"];
 
 export function drawFarBirds(
   context: CanvasRenderingContext2D,
@@ -27,19 +27,20 @@ export function drawFarBirds(
   seed: number,
   time: number
 ) {
-  Array.from({ length: 7 }, (_, index) => index).forEach((index) => {
+  Array.from({ length: 5 }, (_, index) => index).forEach((index) => {
     const distance = layout.width + 160;
-    const lead = (time * 16 + randomAt(seed, 60) * distance) % distance;
+    const lead = (time * 11 + randomAt(seed, 60) * distance) % distance;
     const row = Math.ceil(index / 2);
     const side = index % 2 === 0 ? 1 : -1;
-    const x = lead - 60 - row * 11 - Math.sin(time * 0.5 + index) * 4;
+    const x = lead - 60 - row * 14 - Math.sin(time * 0.5 + index) * 4;
     const y =
       layout.horizon * 0.52 +
-      side * row * 5 +
+      side * row * 6 +
       Math.sin(time * 0.35) * 14 +
       Math.sin(time * 0.9 + index * 2) * 3;
     const isGliding = Math.sin(time * 0.8 + index) > 0.5;
-    const frame = isGliding ? 1 : Math.floor(time * 7 + index * 1.7) % 3;
+    const flap = [0, 1, 2, 1][Math.floor(time * 6 + index * 1.7) % 4];
+    const frame = isGliding ? 1 : flap;
     drawRows(context, gullFrames[frame], { b: "#3b3556" }, x, y);
   });
 }

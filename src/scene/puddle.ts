@@ -1,7 +1,7 @@
 import { getPuddleHalfWidth, type SceneLayout } from "@/scene/layout";
 import type { PeriodSettings } from "@/scene/periods";
 import { randomAt } from "@/scene/random";
-import type { getRhinoPose } from "@/scene/actors";
+import type { getRhinoPose } from "@/scene/rhino";
 import { atlas } from "@/scene/atlas";
 
 const skyStretch = 5;

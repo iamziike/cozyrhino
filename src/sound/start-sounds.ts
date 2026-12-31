@@ -60,7 +60,7 @@ export function startSounds() {
   const periodObserver = new MutationObserver(followPeriod);
   periodObserver.observe(root, { attributeFilter: ["data-period"] });
 
-  const state = { isOn: true };
+  const state = { isOn: true, burst: null as AudioBufferSourceNode };
   const updatePlaying = () =>
     state.isOn && !document.hidden ? context.resume() : context.suspend();
   document.addEventListener("visibilitychange", updatePlaying);
@@ -75,14 +75,15 @@ export function startSounds() {
         buffer: await burst
       });
       source.connect(context.destination);
+      state.burst?.stop();
+      state.burst = source;
       source.start();
 
       // Louder and quieter together with the flames on screen.
       const now = context.currentTime;
-      flames.gain.setValueAtTime(1, now);
-      flames.gain.linearRampToValueAtTime(2.2, now + 0.5);
-      flames.gain.setValueAtTime(2.2, now + 5);
-      flames.gain.linearRampToValueAtTime(1, now + 12);
+      flames.gain.cancelScheduledValues(now);
+      flames.gain.setTargetAtTime(2.2, now, 0.15);
+      flames.gain.setTargetAtTime(1, now + 5, 2);
     },
     stop() {
       periodObserver.disconnect();

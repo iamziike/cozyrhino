@@ -6,21 +6,21 @@ import { SoundButton } from "@/components/sound-button";
 import { site } from "@/constants/site";
 import { getNextPeriod, getPeriod } from "@/lib/day-period";
 import { preventZoom } from "@/lib/prevent-zoom";
-import type { Spot } from "@/scene/layout";
-import { type SceneSpots, startScene } from "@/scene/start-scene";
+import { startScene } from "@/scene/start-scene";
 import { startSounds } from "@/sound/start-sounds";
 
 type SceneButtonProps = {
   label: string;
-  spot: Spot;
+  follows: "orb" | "rhino" | "human" | "fire" | "bird";
   width: number;
   height: number;
   onClick: () => void;
 };
 
+// The scene moves each button along with whatever it follows.
 function SceneButton({
   label,
-  spot,
+  follows,
   width,
   height,
   onClick
@@ -28,12 +28,12 @@ function SceneButton({
   return (
     <button
       type="button"
+      hidden
       aria-label={label}
+      data-follows={follows}
       onClick={onClick}
-      className="absolute -translate-x-1/2 -translate-y-full"
+      className="absolute origin-bottom -translate-x-1/2 -translate-y-full"
       style={{
-        left: `calc(${spot.x} * var(--pixel))`,
-        top: `calc(${spot.y} * var(--pixel))`,
         width: `calc(${width} * var(--pixel))`,
         height: `calc(${height} * var(--pixel))`
       }}
@@ -52,7 +52,7 @@ export function Campsite() {
   const sceneRef = useRef<ReturnType<typeof startScene>>(null);
   const soundsRef = useRef<ReturnType<typeof startSounds>>(null);
   const [isSoundOn, setIsSoundOn] = useState(false);
-  const [spots, setSpots] = useState<SceneSpots>(null);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const sheet = new Image();
@@ -60,9 +60,9 @@ export function Campsite() {
       sceneRef.current = startScene({
         canvas: canvasRef.current,
         sheet,
-        title: titleRef.current,
-        onSpotsChange: setSpots
+        title: titleRef.current
       });
+      setIsReady(true);
     };
     sheet.src = "/scene/atlas.png";
 
@@ -88,6 +88,11 @@ export function Campsite() {
 
   useEffect(preventZoom, []);
 
+  // Puts the new buttons in place, also when reduced motion keeps the scene still.
+  useEffect(() => {
+    if (isReady) sceneRef.current.draw();
+  }, [isReady]);
+
   const changeSound = (isOn: boolean) => {
     soundsRef.current ??= startSounds();
     soundsRef.current.setOn(isOn);
@@ -100,7 +105,8 @@ export function Campsite() {
   };
 
   const feedFire = () => {
-    if (sceneRef.current.feedFire()) soundsRef.current.playBurst();
+    sceneRef.current.feedFire();
+    soundsRef.current.playBurst();
   };
 
   return (
@@ -116,37 +122,44 @@ export function Campsite() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`absolute top-0 left-0 transition-opacity duration-700 [image-rendering:pixelated] ${spots ? "" : "opacity-0"}`}
+        className={`absolute top-0 left-0 transition-opacity duration-700 [image-rendering:pixelated] ${isReady ? "" : "opacity-0"}`}
       />
-      {spots && (
+      {isReady && (
         <div onClickCapture={wakeForest}>
           <SceneButton
             label="Change the time of day"
-            spot={spots.orb}
+            follows="orb"
             width={36}
             height={36}
             onClick={moveTimeForward}
           />
           <SceneButton
-            label="Pet the rhino"
-            spot={spots.rhino}
-            width={84}
-            height={56}
-            onClick={() => sceneRef.current.petRhino()}
-          />
-          <SceneButton
-            label="Wave to the camper"
-            spot={spots.human}
-            width={40}
-            height={68}
-            onClick={() => sceneRef.current.greetHuman()}
-          />
-          <SceneButton
             label="Feed the fire"
-            spot={spots.fire}
+            follows="fire"
             width={46}
             height={48}
             onClick={feedFire}
+          />
+          <SceneButton
+            label="Pet the rhino"
+            follows="rhino"
+            width={84}
+            height={56}
+            onClick={() => sceneRef.current.touchRhino()}
+          />
+          <SceneButton
+            label="Wave to the camper"
+            follows="human"
+            width={40}
+            height={68}
+            onClick={() => sceneRef.current.touchCamper()}
+          />
+          <SceneButton
+            label="Startle the bird"
+            follows="bird"
+            width={26}
+            height={24}
+            onClick={() => sceneRef.current.touchBird()}
           />
         </div>
       )}

@@ -33,5 +33,4 @@ These are all CC0, recorded by Joseph Sardin for [BigSoundBank](https://bigsound
 These are all CC0, recoloured to fit:
 
 - Pines: [Pixel Pine Tree Assets](https://opengameart.org/node/97850) by pistachio
-- Bird: [Bird](https://opengameart.org/content/bird-2) by rmazanek
 - Clouds: [Old Frogatto Clouds](https://opengameart.org/content/old-frogatto-clouds) by Jetrel
